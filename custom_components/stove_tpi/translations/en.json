@@ -1,0 +1,221 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Stove TPI Controller",
+        "description": "Connect your sensors and the pump. Only the flue sensor and the ESP safety lock sensor are optional. All other settings are in the integration's Settings (Configure) after setup.",
+        "data": {
+          "indoor_sensor": "Indoor temperature sensor",
+          "outdoor_sensor": "Outdoor temperature sensor",
+          "water_sensor": "Water jacket temperature sensor",
+          "flue_sensor": "Flue / chimney temperature sensor (optional)",
+          "pump_switch": "Radiator pump (switch, input boolean, light or fan)",
+          "safety_lock_sensor": "ESP safety lock sensor (optional)",
+          "cycle_min": "Cycle length (minutes)",
+          "trend_window_min": "Trend window (minutes)",
+          "min_on_seconds": "Minimum on/off time (seconds)",
+          "preset_away": "Away preset (°C)",
+          "preset_eco": "Eco preset (°C)",
+          "preset_comfort": "Comfort preset (°C)",
+          "preset_boost": "Boost preset (°C)"
+        },
+        "data_description": {
+          "indoor_sensor": "Required. The room temperature the thermostat tries to bring to the target. Use the sensor of the room that matters most.",
+          "outdoor_sensor": "Required. Outside temperature. On cold days the pump runs longer to make up for the heat lost through the walls.",
+          "water_sensor": "Required. Water temperature in the stove's water jacket, ideally on the outlet pipe. It drives the safety rules: pump forced on when too hot or when this sensor fails, pump off when the water is too cold or the fire is dying.",
+          "flue_sensor": "Optional. Chimney gas temperature. It lets the integration see a low fire, estimate when logs are needed and tell you when to add logs. Leave empty to use the water temperature instead.",
+          "pump_switch": "Required. The entity that turns the radiator pump on and off. A binary sensor cannot be used because it is read-only.",
+          "safety_lock_sensor": "Optional. The binary sensor of your ESP controller that is on while its own safety lock forces the pump on. While it is on, the integration shows it and never tries to switch the pump off. Leave empty if you have none.",
+          "cycle_min": "Required, default 10. Length of one TPI cycle. In each cycle the pump runs for a share of this time (60% of 10 minutes is 6 minutes on).",
+          "trend_window_min": "Required, default 10. Minutes of temperature history used to work out how fast the water and the flue rise or fall.",
+          "min_on_seconds": "Required, default 60. Shortest time the pump may run or rest in a cycle. Shorter pulses are skipped to protect the pump and the relay.",
+          "preset_away": "Required, default 15. Target temperature of the Away preset.",
+          "preset_eco": "Required, default 18. Target temperature of the Eco preset.",
+          "preset_comfort": "Required, default 21. Target temperature of the Comfort preset.",
+          "preset_boost": "Required, default 23. Target temperature of the Boost preset."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Stove TPI settings",
+        "description": "Pick a page, change what you need, then choose Save and close. Nothing is stored until you save.",
+        "menu_options": {
+          "basic": "Sensors and pump",
+          "tpi": "Thermostat (TPI) and presets",
+          "safety": "Water safety",
+          "fire": "Fire and add logs",
+          "notifications": "Notifications",
+          "schedule": "Night schedule",
+          "heat": "Heat delivered (optional)",
+          "save": "Save and close"
+        }
+      },
+      "basic": {
+        "title": "Sensors and pump",
+        "description": "The entities the integration reads and controls.",
+        "data": {
+          "indoor_sensor": "Indoor temperature sensor",
+          "outdoor_sensor": "Outdoor temperature sensor",
+          "water_sensor": "Water jacket temperature sensor",
+          "flue_sensor": "Flue / chimney temperature sensor (optional)",
+          "pump_switch": "Radiator pump (switch, input boolean, light or fan)",
+          "safety_lock_sensor": "ESP safety lock sensor (optional)"
+        },
+        "data_description": {
+          "indoor_sensor": "Required. The room temperature the thermostat tries to bring to the target. Use the sensor of the room that matters most.",
+          "outdoor_sensor": "Required. Outside temperature. On cold days the pump runs longer to make up for the heat lost through the walls.",
+          "water_sensor": "Required. Water temperature in the stove's water jacket, ideally on the outlet pipe. It drives the safety rules: pump forced on when too hot or when this sensor fails, pump off when the water is too cold or the fire is dying.",
+          "flue_sensor": "Optional. Chimney gas temperature. It lets the integration see a low fire, estimate when logs are needed and tell you when to add logs. Leave empty to use the water temperature instead.",
+          "pump_switch": "Required. The entity that turns the radiator pump on and off. A binary sensor cannot be used because it is read-only.",
+          "safety_lock_sensor": "Optional. The binary sensor of your ESP controller that is on while its own safety lock forces the pump on. While it is on, the integration shows it and never tries to switch the pump off. Leave empty if you have none."
+        }
+      },
+      "tpi": {
+        "title": "Thermostat (TPI) and presets",
+        "description": "Cycle, minimum times, coefficients and preset temperatures.",
+        "data": {
+          "cycle_min": "Cycle length (minutes)",
+          "trend_window_min": "Trend window (minutes)",
+          "min_on_seconds": "Minimum on/off time (seconds)",
+          "coef_int": "Indoor coefficient",
+          "coef_ext": "Outdoor coefficient",
+          "preset_away": "Away preset (°C)",
+          "preset_eco": "Eco preset (°C)",
+          "preset_comfort": "Comfort preset (°C)",
+          "preset_boost": "Boost preset (°C)"
+        },
+        "data_description": {
+          "cycle_min": "Required, default 10. Length of one TPI cycle. In each cycle the pump runs for a share of this time (60% of 10 minutes is 6 minutes on).",
+          "trend_window_min": "Required, default 10. Minutes of temperature history used to work out how fast the water and the flue rise or fall.",
+          "min_on_seconds": "Required, default 60. Shortest time the pump may run or rest in a cycle. Shorter pulses are skipped to protect the pump and the relay.",
+          "coef_int": "Required, default 0.6. How strongly the gap between target and room temperature drives the pump. Raise it if the room warms too slowly.",
+          "coef_ext": "Required, default 0.01. How strongly the outdoor cold drives the pump. Lower it if the house gets too warm on cold days.",
+          "preset_away": "Required, default 15. Target temperature of the Away preset.",
+          "preset_eco": "Required, default 18. Target temperature of the Eco preset.",
+          "preset_comfort": "Required, default 21. Target temperature of the Comfort preset.",
+          "preset_boost": "Required, default 23. Target temperature of the Boost preset."
+        }
+      },
+      "safety": {
+        "title": "Water safety",
+        "description": "Water thresholds, sensor failure detection and pump exercise.",
+        "data": {
+          "min_water_temp": "Pump off below water temp (°C)",
+          "max_water_temp": "Pump forced on above water temp (°C)",
+          "overheat_release": "Overheat release margin (°C)",
+          "cooling_trend": "Cooling cut-off trend (°C/h)",
+          "cooling_water_temp": "Cooling cut-off below water temp (°C)",
+          "water_high_temp": "Water high alert (°C)",
+          "flue_high_temp": "Flue gas high alert (°C)",
+          "stale_minutes": "Water sensor stale after (minutes)",
+          "exercise_days": "Pump exercise every (days)"
+        },
+        "data_description": {
+          "min_water_temp": "Required, default 45 (30–60). Below this water temperature the pump stays off, so cold water does not cool the house.",
+          "max_water_temp": "Required, default 65 (50–70). At or above this the pump is forced on to shed heat. Keep it below your hardware safety limit.",
+          "overheat_release": "Required, default 3 (0–10). After an overheat the pump keeps running until the water is this many degrees below the limit above. 0 turns it off right away.",
+          "cooling_trend": "Required, default −10. If the water falls at least this fast, the fire is dying and the pump is stopped (only while the water is below the next setting).",
+          "cooling_water_temp": "Required, default 55. The cooling cut-off only applies while the water is below this temperature.",
+          "water_high_temp": "Required, default 60 (0 = off). When the water jacket reaches this temperature you get an event and a message, and the Water temperature high sensor turns on. Keep it below the forced-on temperature to get a warning first.",
+          "flue_high_temp": "Required, default 150 (0 = off). When the flue gas reaches this temperature you get an event and a message, and the Flue gas temperature high sensor turns on. Needs a flue sensor.",
+          "stale_minutes": "Required, default 5 (0 = off). If the water temperature has not been reported for this long, the sensor is treated as failed: the pump is forced on and you get a notification.",
+          "exercise_days": "Required, default 3 (0 = off). If the pump has not run for this many days, it runs for one minute to keep it from seizing."
+        }
+      },
+      "fire": {
+        "title": "Fire and add logs",
+        "description": "When the fire counts as low and how auto-tune learns your habit.",
+        "data": {
+          "fire_start_flue_temp": "Fire start flue temp (°C)",
+          "fire_start_trend": "Fire start water trend, no flue sensor (°C/h)",
+          "flue_low_temp": "Fire low below flue temp (°C)",
+          "refuel_trend": "Add logs trend, no flue sensor (°C/h)",
+          "refuel_water_temp": "Add logs below water temp, no flue sensor (°C)",
+          "refuel_delay_min": "Wait before add logs (minutes)",
+          "auto_tune_logs": "Auto-tune add logs"
+        },
+        "data_description": {
+          "fire_start_flue_temp": "Required, default 60 (0 = off). With a flue sensor: when the flue gas rises above this temperature after the stove was out for at least 10 minutes, you get a fire started event and message (for example when you light the stove in the morning).",
+          "fire_start_trend": "Required, default 10 (0 = off). Without a flue sensor: the water rising at least this fast after the stove was out counts as the fire being lit.",
+          "flue_low_temp": "Required, default 90. With a flue sensor: below this flue temperature the fire counts as low. Used for Add logs.",
+          "refuel_trend": "Required, default −5. Without a flue sensor: water falling at least this fast counts as a dying fire.",
+          "refuel_water_temp": "Required, default 58. Without a flue sensor: only counts when the water is also below this temperature.",
+          "refuel_delay_min": "Required, default 3. The low-fire condition must last this long before Add logs turns on.",
+          "auto_tune_logs": "Required (on or off), default off. When on, each press of the Logs added button moves the threshold half-way toward your usual refuelling temperature. Needs 3 or more presses."
+        }
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Where and what to send. The stove_tpi_notification event is always fired for your own automations.",
+        "data": {
+          "notify_service": "Notification service (optional)",
+          "notify_entities_list": "Notification entities (optional, for example Telegram)",
+          "telegram_chat_ids": "Telegram chat IDs (optional)",
+          "notify_events": "Send notifications for",
+          "notify_persistent": "Also create a notification in Home Assistant"
+        },
+        "data_description": {
+          "notify_service": "Optional. The service to send messages to: a phone, for example notify.mobile_app_my_phone, or Telegram with telegram_bot.send_message. Separate several services with commas. Leave empty to send no messages (the stove_tpi_notification event is always fired).",
+          "notify_entities_list": "Optional. Notify entities that receive the messages. The Telegram bot integration creates one notify entity for every allowed chat ID (for example notify.telegram_bot_chat). Pick them here to get the messages in Telegram.",
+          "telegram_chat_ids": "Optional. Only used with telegram_bot.send_message in the service field. Chat IDs separated by commas, which must be allowed in the Telegram bot integration. Leave empty to use the bot's first allowed chat.",
+          "notify_events": "Required. Choose which events are sent. The same kind of message is sent at most every 30 minutes.",
+          "notify_persistent": "Required (on or off), default off. Also shows each message in the Home Assistant notification list."
+        }
+      },
+      "schedule": {
+        "title": "Night schedule",
+        "description": "Switch to a preset automatically during the night.",
+        "data": {
+          "schedule_enabled": "Night schedule enabled",
+          "night_start": "Night starts at",
+          "night_end": "Night ends at",
+          "night_preset": "Night preset"
+        },
+        "data_description": {
+          "schedule_enabled": "Required (on or off), default off. Switches to the night preset every day in the time window below and back afterwards.",
+          "night_start": "Required, default 22:00. When the night preset is applied.",
+          "night_end": "Required, default 06:00. When the previous preset is restored. If you change the preset yourself during the night, it is left alone.",
+          "night_preset": "Required, default Eco. The preset used during the night window."
+        }
+      },
+      "heat": {
+        "title": "Heat delivered",
+        "description": "Optional return sensor and flow rate for a heat estimate.",
+        "data": {
+          "return_sensor": "Return pipe temperature sensor (optional)",
+          "flow_lpm": "Radiator flow rate (L/min)"
+        },
+        "data_description": {
+          "return_sensor": "Optional. Temperature of the water coming back from the radiators. It adds the temperature difference and, with the flow rate, an estimate of the heat delivered.",
+          "flow_lpm": "Required, default 0 (= off). Water flow of your pump in litres per minute (see the pump label). Used for the heat estimate, which also needs the return sensor."
+        }
+      }
+    }
+  },
+  "selector": {
+    "notify_kinds": {
+      "options": {
+        "fire_started": "Fire started",
+        "add_logs": "Add logs",
+        "logs_soon": "Logs needed soon",
+        "overheating": "Overheating",
+        "flue_high": "Flue gas temperature high",
+        "water_high": "Water jacket temperature high",
+        "esp_safe_mode": "ESP safe mode",
+        "sensor_failed": "Water sensor failed",
+        "fire_out": "Fire is out"
+      }
+    },
+    "night_preset": {
+      "options": {
+        "away": "Away",
+        "eco": "Eco",
+        "comfort": "Comfort",
+        "boost": "Boost"
+      }
+    }
+  }
+}

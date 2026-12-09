@@ -1,0 +1,245 @@
+esphome:
+  name: cazan
+  friendly_name: Cazan Controller
+
+esp8266:
+  board: nodemcuv2
+
+# --- Wi-Fi ---
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Cazan_Fallback"
+    password: "fallback_password"
+  fast_connect: true
+  reboot_timeout: 15min   # longer than the 5 min pump rule below, so the rule runs first
+  # If Wi-Fi stays down for 5 min and the boiler is warm, run the pump
+  on_disconnect:
+    then:
+      - delay: 5min
+      - if:
+          condition:
+            and:
+              - not:
+                  wifi.connected:
+              - lambda: 'return isnan(id(cazan_temp).state) || id(cazan_temp).state > 40.0;'
+          then:
+            - switch.turn_on: switch_gpio_pompa
+
+captive_portal:
+
+logger:
+
+# --- API with encryption ---
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+# --- OTA ---
+ota:
+  - platform: esphome
+    id: ota_esphome_1
+
+# --- SPI for MAX6675 ---
+spi:
+  miso_pin: D0
+  clk_pin: D1
+
+# --- OneWire bus for Dallas sensors ---
+one_wire:
+  - platform: gpio
+    pin: D6
+    id: bus_a
+
+# --- Local failsafe: works without Wi-Fi or Home Assistant ---
+# Lock ON if the boiler sensor fails (NaN) or temp >= "Safety lock ON at".
+# Lock OFF when the sensor is OK and temp < "Safety lock OFF below" (see the numbers below).
+interval:
+  - interval: 10s
+    then:
+      - if:
+          condition:
+            lambda: |-
+              float mx = id(safety_max).has_state() ? id(safety_max).state : 70.0;
+              return isnan(id(cazan_temp).state) || id(cazan_temp).state >= mx;
+          then:
+            - binary_sensor.template.publish:
+                id: safetylock
+                state: true
+            - switch.turn_on: switch_gpio_pompa
+          else:
+            - if:
+                condition:
+                  lambda: |-
+                    float mx = id(safety_max).has_state() ? id(safety_max).state : 70.0;
+                    float mn = id(safety_min).has_state() ? id(safety_min).state : 65.0;
+                    // always keep at least 2 °C between "on" and "off"
+                    return id(cazan_temp).state < fmin(mn, mx - 2.0);
+                then:
+                  - binary_sensor.template.publish:
+                      id: safetylock
+                      state: false
+
+# --- Sensors ---
+sensor:
+  # MAX6675 thermocouple (flue / horn)
+  - platform: max6675
+    id: horn_temp
+    name: "Horn Temperature"
+    cs_pin: D2
+    device_class: temperature
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    update_interval: 5s
+    filters:
+      - sliding_window_moving_average:
+          window_size: 3
+          send_every: 1
+      - lambda: |-
+          if (x < 0) return NAN;
+          return x;
+
+  # Boiler water jacket
+  - platform: dallas_temp
+    id: cazan_temp
+    name: "Cazan Temperature"
+    one_wire_id: bus_a
+    address: 0x060303979466c028
+    device_class: temperature
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    update_interval: 5s
+    filters:
+      - sliding_window_moving_average:
+          window_size: 3
+          send_every: 1
+    on_value:
+      then:
+        # Immediate reaction on overheat (interval above handles NaN and release)
+        - if:
+            condition:
+              lambda: |-
+                float mx = id(safety_max).has_state() ? id(safety_max).state : 70.0;
+                return x >= mx;
+            then:
+              - binary_sensor.template.publish:
+                  id: safetylock
+                  state: true
+              - switch.turn_on: switch_gpio_pompa
+
+  # Panel / radiator return
+  - platform: dallas_temp
+    id: panou_temp
+    name: "Panou Temperature"
+    one_wire_id: bus_a
+    address: 0xdc030a979400bc28
+    device_class: temperature
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    update_interval: 10s
+    filters:
+      - sliding_window_moving_average:
+          window_size: 3
+          send_every: 1
+
+  - platform: wifi_signal
+    name: "Wi-Fi Signal"
+    update_interval: 30s
+    filters:
+      - round: 0
+
+  - platform: uptime
+    name: "ESP Uptime"
+    update_interval: 60s
+
+# --- Binary sensors ---
+binary_sensor:
+  - platform: status
+    name: "ESP Device Status"
+    device_class: connectivity
+
+  - platform: template
+    name: "Horn Alarm 100°C"
+    device_class: heat
+    lambda: |-
+      return id(horn_temp).state >= 100.0;
+
+  - platform: template
+    name: "Horn Alarm 150°C"
+    device_class: heat
+    lambda: |-
+      return id(horn_temp).state >= 150.0;
+
+  - platform: template
+    name: "Cazan Alarm 65°C"
+    device_class: heat
+    lambda: |-
+      return id(cazan_temp).state >= 65.0;
+
+  - platform: template
+    name: "Panou Alarm 45°C"
+    device_class: heat
+    lambda: |-
+      return id(panou_temp).state >= 45.0;
+
+  # Safety lock: forces the pump on (no lambda, set by the logic above)
+  - platform: template
+    name: "Cazan safety lock"
+    id: safetylock
+
+# --- Safety lock thresholds (change them from Home Assistant, kept after a reboot) ---
+number:
+  - platform: template
+    name: "Safety lock ON at"
+    id: safety_max
+    icon: mdi:thermometer-alert
+    unit_of_measurement: "°C"
+    device_class: temperature
+    entity_category: config
+    mode: box
+    min_value: 60
+    max_value: 80
+    step: 1
+    initial_value: 70
+    restore_value: true
+    optimistic: true
+
+  - platform: template
+    name: "Safety lock OFF below"
+    id: safety_min
+    icon: mdi:thermometer-check
+    unit_of_measurement: "°C"
+    device_class: temperature
+    entity_category: config
+    mode: box
+    min_value: 50
+    max_value: 75
+    step: 1
+    initial_value: 65
+    restore_value: true
+    optimistic: true
+
+# --- Switches ---
+switch:
+  - platform: restart
+    name: "ESP Restart"
+
+  - platform: gpio
+    name: "Pompa cazan"
+    id: switch_gpio_pompa
+    pin:
+      number: GPIO13
+      mode:
+        output: true
+    # After a reboot the last state is restored (ON if none is saved).
+    # Use ALWAYS_ON instead to force the pump on at every boot.
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_off:
+      - if:
+          condition:
+            binary_sensor.is_on: safetylock
+          then:
+            - switch.turn_on: switch_gpio_pompa
+
+    inverted: true

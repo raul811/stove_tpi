@@ -1,0 +1,221 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Controler sobă TPI",
+        "description": "Conectează senzorii și pompa. Doar senzorul de coș și senzorul de blocare ESP sunt opționale. Toate celelalte setări sunt în Setările integrării (Configurare) după instalare.",
+        "data": {
+          "indoor_sensor": "Senzor temperatură interioară",
+          "outdoor_sensor": "Senzor temperatură exterioară",
+          "water_sensor": "Senzor temperatură cămașă de apă",
+          "flue_sensor": "Senzor temperatură coș (opțional)",
+          "pump_switch": "Pompa de calorifere (switch, input boolean, light sau fan)",
+          "safety_lock_sensor": "Senzor blocare de siguranță ESP (opțional)",
+          "cycle_min": "Durata ciclului (minute)",
+          "trend_window_min": "Fereastra de tendință (minute)",
+          "min_on_seconds": "Timp minim pornit/oprit (secunde)",
+          "preset_away": "Presetare Plecat (°C)",
+          "preset_eco": "Presetare Eco (°C)",
+          "preset_comfort": "Presetare Confort (°C)",
+          "preset_boost": "Presetare Boost (°C)"
+        },
+        "data_description": {
+          "indoor_sensor": "Obligatoriu. Temperatura camerei pe care termostatul încearcă să o aducă la valoarea dorită. Alege senzorul camerei cele mai importante.",
+          "outdoor_sensor": "Obligatoriu. Temperatura de afară. Pe vreme rece pompa merge mai mult ca să compenseze pierderile prin pereți.",
+          "water_sensor": "Obligatoriu. Temperatura apei din cămașa sobei, ideal pe țeava de ieșire. Comandă regulile de siguranță: pompa forțată pornită când apa e prea fierbinte sau senzorul se defectează, oprită când apa e prea rece sau focul se stinge.",
+          "flue_sensor": "Opțional. Temperatura gazelor din coș. Ajută integrarea să vadă când focul scade, să estimeze când trebuie lemne și să te anunțe. Lasă gol ca să folosească temperatura apei.",
+          "pump_switch": "Obligatoriu. Entitatea care pornește și oprește pompa. Un senzor binar nu poate fi folosit, fiind doar pentru citire.",
+          "safety_lock_sensor": "Opțional. Senzorul binar al controlerului ESP care este pornit cât timp blocarea lui de siguranță forțează pompa. Cât e pornit, integrarea îl afișează și nu încearcă să oprească pompa. Lasă gol dacă nu ai.",
+          "cycle_min": "Obligatoriu, implicit 10. Durata unui ciclu TPI. În fiecare ciclu pompa merge o parte din timp (60% din 10 minute înseamnă 6 minute pornită).",
+          "trend_window_min": "Obligatoriu, implicit 10. Minutele de istoric folosite ca să se calculeze cât de repede urcă sau coboară apa și coșul.",
+          "min_on_seconds": "Obligatoriu, implicit 60. Cel mai scurt timp cât poate merge sau sta pompa într-un ciclu. Impulsurile mai scurte sunt sărite ca să protejeze pompa și releul.",
+          "preset_away": "Obligatoriu, implicit 15. Temperatura dorită pentru presetarea Plecat.",
+          "preset_eco": "Obligatoriu, implicit 18. Temperatura dorită pentru presetarea Eco.",
+          "preset_comfort": "Obligatoriu, implicit 21. Temperatura dorită pentru presetarea Confort.",
+          "preset_boost": "Obligatoriu, implicit 23. Temperatura dorită pentru presetarea Boost."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Setări sobă TPI",
+        "description": "Alege o pagină, schimbă ce ai nevoie, apoi alege Salvează și închide. Nu se salvează nimic până nu salvezi.",
+        "menu_options": {
+          "basic": "Senzori și pompă",
+          "tpi": "Termostat (TPI) și presetări",
+          "safety": "Siguranță apă",
+          "fire": "Foc și „adaugă lemne”",
+          "notifications": "Notificări",
+          "schedule": "Program de noapte",
+          "heat": "Căldură livrată (opțional)",
+          "save": "Salvează și închide"
+        }
+      },
+      "basic": {
+        "title": "Senzori și pompă",
+        "description": "Entitățile pe care integrarea le citește și le controlează.",
+        "data": {
+          "indoor_sensor": "Senzor temperatură interioară",
+          "outdoor_sensor": "Senzor temperatură exterioară",
+          "water_sensor": "Senzor temperatură cămașă de apă",
+          "flue_sensor": "Senzor temperatură coș (opțional)",
+          "pump_switch": "Pompa de calorifere (switch, input boolean, light sau fan)",
+          "safety_lock_sensor": "Senzor blocare de siguranță ESP (opțional)"
+        },
+        "data_description": {
+          "indoor_sensor": "Obligatoriu. Temperatura camerei pe care termostatul încearcă să o aducă la valoarea dorită. Alege senzorul camerei cele mai importante.",
+          "outdoor_sensor": "Obligatoriu. Temperatura de afară. Pe vreme rece pompa merge mai mult ca să compenseze pierderile prin pereți.",
+          "water_sensor": "Obligatoriu. Temperatura apei din cămașa sobei, ideal pe țeava de ieșire. Comandă regulile de siguranță: pompa forțată pornită când apa e prea fierbinte sau senzorul se defectează, oprită când apa e prea rece sau focul se stinge.",
+          "flue_sensor": "Opțional. Temperatura gazelor din coș. Ajută integrarea să vadă când focul scade, să estimeze când trebuie lemne și să te anunțe. Lasă gol ca să folosească temperatura apei.",
+          "pump_switch": "Obligatoriu. Entitatea care pornește și oprește pompa. Un senzor binar nu poate fi folosit, fiind doar pentru citire.",
+          "safety_lock_sensor": "Opțional. Senzorul binar al controlerului ESP care este pornit cât timp blocarea lui de siguranță forțează pompa. Cât e pornit, integrarea îl afișează și nu încearcă să oprească pompa. Lasă gol dacă nu ai."
+        }
+      },
+      "tpi": {
+        "title": "Termostat (TPI) și presetări",
+        "description": "Ciclu, timpi minimi, coeficienți și temperaturile presetărilor.",
+        "data": {
+          "cycle_min": "Durata ciclului (minute)",
+          "trend_window_min": "Fereastra de tendință (minute)",
+          "min_on_seconds": "Timp minim pornit/oprit (secunde)",
+          "coef_int": "Coeficient interior",
+          "coef_ext": "Coeficient exterior",
+          "preset_away": "Presetare Plecat (°C)",
+          "preset_eco": "Presetare Eco (°C)",
+          "preset_comfort": "Presetare Confort (°C)",
+          "preset_boost": "Presetare Boost (°C)"
+        },
+        "data_description": {
+          "cycle_min": "Obligatoriu, implicit 10. Durata unui ciclu TPI. În fiecare ciclu pompa merge o parte din timp (60% din 10 minute înseamnă 6 minute pornită).",
+          "trend_window_min": "Obligatoriu, implicit 10. Minutele de istoric folosite ca să se calculeze cât de repede urcă sau coboară apa și coșul.",
+          "min_on_seconds": "Obligatoriu, implicit 60. Cel mai scurt timp cât poate merge sau sta pompa într-un ciclu. Impulsurile mai scurte sunt sărite ca să protejeze pompa și releul.",
+          "coef_int": "Obligatoriu, implicit 0.6. Cât de tare influențează diferența dintre temperatura dorită și cea din cameră pompa. Mărește-l dacă camera se încălzește prea încet.",
+          "coef_ext": "Obligatoriu, implicit 0.01. Cât de tare influențează frigul de afară pompa. Micșorează-l dacă se face prea cald în casă pe vreme rece.",
+          "preset_away": "Obligatoriu, implicit 15. Temperatura dorită pentru presetarea Plecat.",
+          "preset_eco": "Obligatoriu, implicit 18. Temperatura dorită pentru presetarea Eco.",
+          "preset_comfort": "Obligatoriu, implicit 21. Temperatura dorită pentru presetarea Confort.",
+          "preset_boost": "Obligatoriu, implicit 23. Temperatura dorită pentru presetarea Boost."
+        }
+      },
+      "safety": {
+        "title": "Siguranță apă",
+        "description": "Praguri pentru apă, detectarea defectării senzorului și exercițiul pompei.",
+        "data": {
+          "min_water_temp": "Pompa oprită sub temperatura apei (°C)",
+          "max_water_temp": "Pompa forțată peste temperatura apei (°C)",
+          "overheat_release": "Marjă de eliberare supraîncălzire (°C)",
+          "cooling_trend": "Tendință de răcire pentru oprire (°C/h)",
+          "cooling_water_temp": "Oprire la răcire sub temperatura apei (°C)",
+          "water_high_temp": "Alertă apă prea fierbinte (°C)",
+          "flue_high_temp": "Alertă gaze de coș prea fierbinți (°C)",
+          "stale_minutes": "Senzor de apă blocat după (minute)",
+          "exercise_days": "Exercițiu pompă la fiecare (zile)"
+        },
+        "data_description": {
+          "min_water_temp": "Obligatoriu, implicit 45 (30–60). Sub această temperatură a apei pompa rămâne oprită, ca apa rece să nu răcească casa.",
+          "max_water_temp": "Obligatoriu, implicit 65 (50–70). La sau peste această valoare pompa este forțată să meargă ca să elimine căldura. Ține-o sub limita de siguranță a instalației.",
+          "overheat_release": "Obligatoriu, implicit 3 (0–10). După o supraîncălzire pompa merge până când apa scade cu atâtea grade sub limita de mai sus. 0 o oprește imediat.",
+          "cooling_trend": "Obligatoriu, implicit −10. Dacă apa scade cel puțin la fel de repede, focul se stinge și pompa se oprește (doar cât apa e sub setarea următoare).",
+          "cooling_water_temp": "Obligatoriu, implicit 55. Oprirea la răcire se aplică doar cât apa este sub această temperatură.",
+          "water_high_temp": "Obligatoriu, implicit 60 (0 = oprit). Când cămașa de apă atinge această temperatură primești un eveniment și un mesaj, iar senzorul „Temperatură apă ridicată” se aprinde. Ține-o sub temperatura de pornire forțată ca să primești mai întâi o avertizare.",
+          "flue_high_temp": "Obligatoriu, implicit 150 (0 = oprit). Când gazele din coș ating această temperatură primești un eveniment și un mesaj, iar senzorul „Temperatură gaze coș ridicată” se aprinde. Are nevoie de senzor de coș.",
+          "stale_minutes": "Obligatoriu, implicit 5 (0 = oprit). Dacă temperatura apei nu mai este raportată atâta timp, senzorul e considerat defect: pompa este forțată și primești o notificare.",
+          "exercise_days": "Obligatoriu, implicit 3 (0 = oprit). Dacă pompa nu a mers atâtea zile, merge un minut ca să nu se blocheze."
+        }
+      },
+      "fire": {
+        "title": "Foc și „adaugă lemne”",
+        "description": "Când focul este considerat scăzut și cum învață auto-reglarea obiceiul tău.",
+        "data": {
+          "fire_start_flue_temp": "Pornire foc: temperatura coșului (°C)",
+          "fire_start_trend": "Pornire foc: tendința apei, fără senzor coș (°C/h)",
+          "flue_low_temp": "Foc scăzut sub temperatura coșului (°C)",
+          "refuel_trend": "Tendință pentru „adaugă lemne”, fără senzor coș (°C/h)",
+          "refuel_water_temp": "„Adaugă lemne” sub temperatura apei, fără senzor coș (°C)",
+          "refuel_delay_min": "Așteptare înainte de „adaugă lemne” (minute)",
+          "auto_tune_logs": "Auto-reglare „adaugă lemne”"
+        },
+        "data_description": {
+          "fire_start_flue_temp": "Obligatoriu, implicit 60 (0 = oprit). Cu senzor de coș: când gazele din coș trec peste această temperatură după ce soba a fost oprită cel puțin 10 minute, primești un eveniment și un mesaj „foc aprins” (de exemplu când aprinzi soba dimineața).",
+          "fire_start_trend": "Obligatoriu, implicit 10 (0 = oprit). Fără senzor de coș: apa care crește cel puțin la fel de repede după ce soba a fost oprită înseamnă că focul a fost aprins.",
+          "flue_low_temp": "Obligatoriu, implicit 90. Cu senzor de coș: sub această temperatură focul este considerat scăzut. Se folosește pentru „Adaugă lemne”.",
+          "refuel_trend": "Obligatoriu, implicit −5. Fără senzor de coș: apa care scade cel puțin la fel de repede înseamnă foc care se stinge.",
+          "refuel_water_temp": "Obligatoriu, implicit 58. Fără senzor de coș: se aplică doar când apa este și sub această temperatură.",
+          "refuel_delay_min": "Obligatoriu, implicit 3. Starea de foc scăzut trebuie să dureze atât înainte să se aprindă „Adaugă lemne”.",
+          "auto_tune_logs": "Obligatoriu (pornit sau oprit), implicit oprit. Când e pornit, fiecare apăsare pe butonul „Lemne adăugate” mută pragul la jumătatea drumului spre temperatura la care obișnuiești să pui lemne. Are nevoie de cel puțin 3 apăsări."
+        }
+      },
+      "notifications": {
+        "title": "Notificări",
+        "description": "Unde și ce se trimite. Evenimentul stove_tpi_notification este mereu declanșat pentru automatizările tale.",
+        "data": {
+          "notify_service": "Serviciu de notificare (opțional)",
+          "notify_entities_list": "Entități de notificare (opțional, de exemplu Telegram)",
+          "telegram_chat_ids": "ID-uri de chat Telegram (opțional)",
+          "notify_events": "Trimite notificări pentru",
+          "notify_persistent": "Creează și o notificare în Home Assistant"
+        },
+        "data_description": {
+          "notify_service": "Opțional. Serviciul către care se trimit mesajele: un telefon, de exemplu notify.mobile_app_telefonul_meu, sau Telegram cu telegram_bot.send_message. Separă mai multe servicii cu virgulă. Lasă gol ca să nu trimiți mesaje (evenimentul stove_tpi_notification este mereu declanșat).",
+          "notify_entities_list": "Opțional. Entități notify care primesc mesajele. Integrarea Telegram bot creează câte o entitate notify pentru fiecare ID de chat permis (de exemplu notify.telegram_bot_chat). Alege-le aici ca să primești mesajele în Telegram.",
+          "telegram_chat_ids": "Opțional. Folosit doar cu telegram_bot.send_message din câmpul de servicii. ID-uri de chat separate prin virgulă, care trebuie permise în integrarea Telegram bot. Lasă gol ca să se folosească primul chat permis al botului.",
+          "notify_events": "Obligatoriu. Alege ce evenimente se trimit. Același tip de mesaj se trimite cel mult o dată la 30 de minute.",
+          "notify_persistent": "Obligatoriu (pornit sau oprit), implicit oprit. Arată fiecare mesaj și în lista de notificări din Home Assistant."
+        }
+      },
+      "schedule": {
+        "title": "Program de noapte",
+        "description": "Trece automat pe o presetare în timpul nopții.",
+        "data": {
+          "schedule_enabled": "Program de noapte activ",
+          "night_start": "Noaptea începe la",
+          "night_end": "Noaptea se termină la",
+          "night_preset": "Presetare de noapte"
+        },
+        "data_description": {
+          "schedule_enabled": "Obligatoriu (pornit sau oprit), implicit oprit. Trece pe presetarea de noapte în fiecare zi în intervalul de mai jos și revine după aceea.",
+          "night_start": "Obligatoriu, implicit 22:00. Când se aplică presetarea de noapte.",
+          "night_end": "Obligatoriu, implicit 06:00. Când se revine la presetarea anterioară. Dacă schimbi tu presetarea în timpul nopții, nu se mai modifică.",
+          "night_preset": "Obligatoriu, implicit Eco. Presetarea folosită în intervalul de noapte."
+        }
+      },
+      "heat": {
+        "title": "Căldură livrată",
+        "description": "Senzor de retur și debit opționale pentru o estimare a căldurii.",
+        "data": {
+          "return_sensor": "Senzor temperatură țeavă retur (opțional)",
+          "flow_lpm": "Debit pompă (L/min)"
+        },
+        "data_description": {
+          "return_sensor": "Opțional. Temperatura apei care se întoarce de la calorifere. Adaugă diferența de temperatură și, împreună cu debitul, o estimare a căldurii livrate.",
+          "flow_lpm": "Obligatoriu, implicit 0 (= oprit). Debitul pompei în litri pe minut (vezi eticheta pompei). Se folosește pentru estimarea căldurii, care are nevoie și de senzorul de retur."
+        }
+      }
+    }
+  },
+  "selector": {
+    "notify_kinds": {
+      "options": {
+        "fire_started": "Foc aprins",
+        "add_logs": "Adaugă lemne",
+        "logs_soon": "Lemne necesare curând",
+        "overheating": "Supraîncălzire",
+        "flue_high": "Temperatură gaze coș ridicată",
+        "water_high": "Temperatură apă ridicată",
+        "esp_safe_mode": "Mod siguranță ESP",
+        "sensor_failed": "Senzor de apă defect",
+        "fire_out": "Focul s-a stins"
+      }
+    },
+    "night_preset": {
+      "options": {
+        "away": "Plecat",
+        "eco": "Eco",
+        "comfort": "Confort",
+        "boost": "Boost"
+      }
+    }
+  }
+}
