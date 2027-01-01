@@ -1,12 +1,13 @@
 {
   "domain": "stove_tpi",
   "name": "Stove TPI Controller",
-  "codeowners": ["@YOUR_GITHUB_USER"],
+  "codeowners": ["@raul811"],
   "config_flow": true,
-  "documentation": "https://github.com/YOUR_GITHUB_USER/stove_tpi",
+  "dependencies": ["frontend", "http"],
+  "documentation": "https://github.com/raul811/stove_tpi",
   "integration_type": "device",
   "iot_class": "calculated",
-  "issue_tracker": "https://github.com/YOUR_GITHUB_USER/stove_tpi/issues",
+  "issue_tracker": "https://github.com/raul811/stove_tpi/issues",
   "requirements": [],
-  "version": "2.5.0"
+  "version": "2.9.1"
 }

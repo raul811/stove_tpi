@@ -19,4 +19,7 @@ async def async_get_config_entry_diagnostics(hass, entry):
         "logs_added_history": hub.events[-20:],
         "last_pump_on": hub.last_pump_on.isoformat() if hub.last_pump_on else None,
         "energy_kwh": round(hub.energy_kwh, 3),
+        "today": hub.stats,
+        "yesterday": hub.yesterday,
+        "chimney_burn_hours": round(hub.chimney_min / 60, 1),
     }

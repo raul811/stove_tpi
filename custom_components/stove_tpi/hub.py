@@ -27,6 +27,11 @@ class Hub:
         self.events = []          # logs added: [{ts, flue, water, trend}]
         self.last_pump_on = None
         self.last_fire_start = None
+        self.stats = {}            # today's statistics
+        self.yesterday = None
+        self.chimney_min = 0.0     # burning minutes since the chimney was cleaned
+        self.maintenance_sent = False
+        self.summary_day = None    # the day the daily summary was last sent
         self.energy_kwh = 0.0
         self.snapshot_fn = None   # set by the climate entity
         self.cooldown_cb = None   # set by the climate entity
@@ -88,6 +93,11 @@ class Hub:
             self.events = data.get("events", [])
             lp = data.get("last_pump_on")
             self.last_pump_on = dt_util.parse_datetime(lp) if lp else None
+            self.stats = data.get("stats", {})
+            self.yesterday = data.get("yesterday")
+            self.chimney_min = float(data.get("chimney_min", 0.0))
+            self.maintenance_sent = bool(data.get("maintenance_sent", False))
+            self.summary_day = data.get("summary_day")
             lf = data.get("last_fire_start")
             self.last_fire_start = dt_util.parse_datetime(lf) if lf else None
             self.energy_kwh = float(data.get("energy_kwh", 0.0))
@@ -101,8 +111,56 @@ class Hub:
                 "last_pump_on": self.last_pump_on.isoformat() if self.last_pump_on else None,
                 "last_fire_start": self.last_fire_start.isoformat() if self.last_fire_start else None,
                 "energy_kwh": round(self.energy_kwh, 3),
+                "stats": self.stats,
+                "yesterday": self.yesterday,
+                "chimney_min": round(self.chimney_min, 1),
+                "maintenance_sent": self.maintenance_sent,
+                "summary_day": self.summary_day,
             }
         )
+
+    # ----- daily statistics, chimney counter -----
+    def _blank_day(self, day):
+        return {"day": day, "burn_min": 0.0, "pump_min": 0.0, "max_water": None,
+                "max_flue": None, "starts": 0, "energy_start": round(self.energy_kwh, 3)}
+
+    def tick_stats(self, now_local, lit, pump_on, water, flue, dt_min):
+        day = now_local.date().isoformat()
+        if self.stats.get("day") != day:
+            if self.stats.get("day"):
+                self.yesterday = self.stats
+            self.stats = self._blank_day(day)
+        s = self.stats
+        if lit:
+            s["burn_min"] += dt_min
+            self.chimney_min += dt_min
+        if pump_on:
+            s["pump_min"] += dt_min
+        for key, value in (("max_water", water), ("max_flue", flue)):
+            if value is not None and (s[key] is None or value > s[key]):
+                s[key] = round(value, 1)
+
+    def add_start(self):
+        if self.stats:
+            self.stats["starts"] = self.stats.get("starts", 0) + 1
+
+    def reset_chimney(self):
+        self.chimney_min = 0.0
+        self.maintenance_sent = False
+        self._notify()
+
+    def summary_text(self):
+        s = self.stats or self._blank_day(None)
+        parts = [f"burned {s['burn_min'] / 60:.1f} h", f"{s['starts']} fire start(s)",
+                 f"{self.logs_today()} refuel(s)", f"pump ran {s['pump_min'] / 60:.1f} h"]
+        if s["max_water"] is not None:
+            parts.append(f"max water {s['max_water']:.0f} °C")
+        if s["max_flue"] is not None:
+            parts.append(f"max flue {s['max_flue']:.0f} °C")
+        kwh = self.energy_kwh - s.get("energy_start", self.energy_kwh)
+        if kwh > 0.05:
+            parts.append(f"about {kwh:.1f} kWh to the radiators")
+        return "Today: " + ", ".join(parts) + "."
 
     # ----- fuel statistics -----
     def logs_since(self, since):

@@ -6,6 +6,84 @@ project uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [2.9.1] - 2026-12-31
+
+### Changed
+- **Works on older Home Assistant versions too.** The thermostat uses the new `native_*` temperature properties on Home Assistant 2026.11 and newer and the
+  old ones before that. The minimum version is now **2024.8** (it was 2026.11). Only 2026.11 and newer are tested.
+- The README has one-click install buttons: the **Marketplace** (Home Assistant 2026.11 and newer, where HACS is built in) and **HACS** (2026.10 and older),
+  with steps for both.
+- The repository links now point to `raul811/stove_tpi`.
+
+
+## [2.9.0] - 2026-12-31
+
+### Added
+- **Dashboard card `stove-tpi-card`**, shipped with the integration and loaded by Home Assistant automatically (the manifest now depends on
+  `frontend` and `http`). It shows a drawn wood stove with a flame that follows the fire, the chimney pipe with the flue sensor, the water jacket with its
+  sensor, the pipes, the circulation pump (turning impeller and flowing water while it runs) and the radiator; alert bars; water and flue gauges with zones
+  from your settings; the main numbers; and the **Logs added** and **Chimney cleaned** buttons. English and Romanian, light and dark themes, a visual editor.
+- The thermostat publishes `card_entities` (the real entity IDs, they follow renames) and `card_settings` (the limits) for the card.
+- `examples/dashboard.yaml` now uses the card.
+
+### Notes
+- After updating, restart Home Assistant and hard-refresh the browser or the app once so the card is loaded.
+
+
+## [2.8.0] - 2026-12-29
+
+### Changed
+- **Two water levels.** The warning (*Water high alert*) now defaults to **65 °C** (was 68) and is repeated **every 30 minutes** while the water
+  stays above it. The critical alert (75 °C) is repeated every 10 minutes while it is not cooling down.
+- Warning messages now start with "Warning:" and the reminder says how long it has been above the limit.
+- One rule for the warning cadence: at most one message per repeat time, even if the temperature drops and rises again (the event still fires).
+
+### Added
+- **Warning alert repeat** setting (default 30 minutes, 5 to 240) for the water and flue warnings.
+
+### Notes
+- With a warning at 65 °C a stove that reaches 65 °C every day sends several messages a day. Raise the limit or the repeat time if that is too many.
+
+
+## [2.7.0] - 2026-12-29
+
+### Added
+- **Critical water alert** (`water_critical`): a message when the water jacket goes above 75 °C (adjustable, 0 = off), then a
+  reminder every 10 minutes (adjustable) while it is not cooling down. While it is cooling down no message is sent (the event still
+  fires with `state: cooling`), and one all-clear message is sent when it is back below the limit. It is not held back by the 30-minute limit
+  between messages.
+- **Water temperature critical** binary sensor.
+
+### Notes
+- If you saved the Notifications page before, tick **Water jacket critical** there.
+
+
+## [2.6.0] - 2026-12-28
+
+Tuned on 15 days of real recordings from a wood stove (about 20,000 minutes of water, flue and trend data).
+
+### Changed
+- **Cooling cut-off** needs the flue to be low as well (with a flue sensor) and has a release margin. On the recordings the pump was
+  cut 82 times for 10 hours instead of 226 times for 27 hours, and no longer while the fire was strong.
+- **Add logs** only when the fire was clearly hotter in the last 2 hours, with one alert per 30 minutes. It no longer reacts to a fire that is
+  just starting, and the flue is not required to be falling. On the recordings: about 3 alerts a day instead of about 21.
+- With a flue sensor, **fire out** is detected when the flue stays below 40 °C for 10 minutes, even while the water is still warm.
+- **High temperature alerts:** reminders every 30 minutes (was 10) and a new first message at most every 30 minutes. The event still fires every time.
+- New defaults: *Water high alert* 68 °C (was 60), *Cooling cut-off trend* −20 °C/h (was −10), *Wait before add logs* 10 minutes (was 3).
+  They apply to settings you have not saved yet.
+
+### Added
+- **Overheat forecast** (`overheat_soon`): early warning once per heating cycle, and the **Overheat in** sensor.
+- **Daily summary** message (`daily_summary`) at a time you choose.
+- **Statistics of today:** burn time, pump runtime, highest water and flue temperature, fire starts.
+- **Chimney cleaning reminder** (`maintenance`), the **Burn hours since chimney cleaning** sensor and the **Chimney cleaned** button.
+- **Phone dashboard** in `examples/dashboard.yaml`.
+
+### Notes
+- If you saved the Notifications page before, tick the new event kinds there.
+- With a flue sensor, set *Fire low below flue temp* from your own stove: the fire must have been 30 °C above it in the last 2 hours for an alert.
+
+
 ## [2.5.0] - 2026-12-07
 
 ### Added
@@ -133,14 +211,19 @@ First public release.
 3. Commit, then tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 4. The *Release* workflow builds `stove_tpi.zip` and publishes the GitHub release.
 
-[Unreleased]: https://github.com/YOUR_GITHUB_USER/stove_tpi/compare/v2.5.0...HEAD
-[2.5.0]: https://github.com/YOUR_GITHUB_USER/stove_tpi/compare/v2.4.0...v2.5.0
-[2.4.0]: https://github.com/YOUR_GITHUB_USER/stove_tpi/compare/v2.3.0...v2.4.0
-[2.3.0]: https://github.com/YOUR_GITHUB_USER/stove_tpi/compare/v2.2.0...v2.3.0
-[2.2.0]: https://github.com/YOUR_GITHUB_USER/stove_tpi/compare/v2.1.1...v2.2.0
-[2.1.1]: https://github.com/YOUR_GITHUB_USER/stove_tpi/compare/v2.1.0...v2.1.1
-[2.1.0]: https://github.com/YOUR_GITHUB_USER/stove_tpi/compare/v2.0.0...v2.1.0
-[2.0.0]: https://github.com/YOUR_GITHUB_USER/stove_tpi/compare/v1.1.1...v2.0.0
-[1.1.1]: https://github.com/YOUR_GITHUB_USER/stove_tpi/compare/v1.1.0...v1.1.1
-[1.1.0]: https://github.com/YOUR_GITHUB_USER/stove_tpi/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/YOUR_GITHUB_USER/stove_tpi/releases/tag/v1.0.0
+[Unreleased]: https://github.com/raul811/stove_tpi/compare/v2.9.1...HEAD
+[2.9.1]: https://github.com/raul811/stove_tpi/compare/v2.9.0...v2.9.1
+[2.9.0]: https://github.com/raul811/stove_tpi/compare/v2.8.0...v2.9.0
+[2.8.0]: https://github.com/raul811/stove_tpi/compare/v2.7.0...v2.8.0
+[2.7.0]: https://github.com/raul811/stove_tpi/compare/v2.6.0...v2.7.0
+[2.6.0]: https://github.com/raul811/stove_tpi/compare/v2.5.0...v2.6.0
+[2.5.0]: https://github.com/raul811/stove_tpi/compare/v2.4.0...v2.5.0
+[2.4.0]: https://github.com/raul811/stove_tpi/compare/v2.3.0...v2.4.0
+[2.3.0]: https://github.com/raul811/stove_tpi/compare/v2.2.0...v2.3.0
+[2.2.0]: https://github.com/raul811/stove_tpi/compare/v2.1.1...v2.2.0
+[2.1.1]: https://github.com/raul811/stove_tpi/compare/v2.1.0...v2.1.1
+[2.1.0]: https://github.com/raul811/stove_tpi/compare/v2.0.0...v2.1.0
+[2.0.0]: https://github.com/raul811/stove_tpi/compare/v1.1.1...v2.0.0
+[1.1.1]: https://github.com/raul811/stove_tpi/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/raul811/stove_tpi/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/raul811/stove_tpi/releases/tag/v1.0.0

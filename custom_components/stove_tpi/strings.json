@@ -108,8 +108,12 @@
           "overheat_release": "Overheat release margin (°C)",
           "cooling_trend": "Cooling cut-off trend (°C/h)",
           "cooling_water_temp": "Cooling cut-off below water temp (°C)",
-          "water_high_temp": "Water high alert (°C)",
-          "flue_high_temp": "Flue gas high alert (°C)",
+          "water_high_temp": "Warning alert: water high (°C)",
+          "flue_high_temp": "Warning alert: flue gas high (°C)",
+          "high_remind_min": "Warning alert repeat (minutes)",
+          "water_critical_temp": "Critical alert: water (°C)",
+          "critical_remind_min": "Critical alert repeat (minutes)",
+          "overheat_forecast_min": "Overheat forecast (minutes)",
           "stale_minutes": "Water sensor stale after (minutes)",
           "exercise_days": "Pump exercise every (days)"
         },
@@ -117,10 +121,14 @@
           "min_water_temp": "Required, default 45 (30–60). Below this water temperature the pump stays off, so cold water does not cool the house.",
           "max_water_temp": "Required, default 65 (50–70). At or above this the pump is forced on to shed heat. Keep it below your hardware safety limit.",
           "overheat_release": "Required, default 3 (0–10). After an overheat the pump keeps running until the water is this many degrees below the limit above. 0 turns it off right away.",
-          "cooling_trend": "Required, default −10. If the water falls at least this fast, the fire is dying and the pump is stopped (only while the water is below the next setting).",
+          "cooling_trend": "Required, default −20. If the water falls at least this fast, the fire is dying and the pump is stopped (only while the water is below the next setting).",
           "cooling_water_temp": "Required, default 55. The cooling cut-off only applies while the water is below this temperature.",
-          "water_high_temp": "Required, default 60 (0 = off). When the water jacket reaches this temperature you get an event and a message, and the Water temperature high sensor turns on. Keep it below the forced-on temperature to get a warning first.",
-          "flue_high_temp": "Required, default 150 (0 = off). When the flue gas reaches this temperature you get an event and a message, and the Flue gas temperature high sensor turns on. Needs a flue sensor.",
+          "water_high_temp": "Required, default 65 (0 = off). The warning level. When the water jacket reaches this temperature you get a message at once, then a reminder every \"Warning alert repeat\" minutes while it stays above, and the Water temperature high sensor turns on. Keep it below the critical alert.",
+          "flue_high_temp": "Required, default 150 (0 = off). When the flue gas reaches this temperature you get a message at once, then a reminder every \"Warning alert repeat\" minutes while it stays above. Needs a flue sensor.",
+          "high_remind_min": "Required, default 30. While the water or the flue stays above its warning limit, the message is repeated at this interval. A new warning after the temperature fell and rose again is held back until this time has passed (the event still fires).",
+          "water_critical_temp": "Required, default 75 (0 = off). When the water jacket goes above this temperature you get a message at once, then a reminder every few minutes while it is not cooling down. Keep it above the warning level.",
+          "critical_remind_min": "Required, default 10. While the water stays above the critical limit and is not cooling down, the message is repeated at this interval. If it is cooling down, no message is sent (the event still fires).",
+          "overheat_forecast_min": "Required, default 15 (0 = off). When the water is rising fast and will reach the forced-on temperature within this many minutes, you get an early warning, so you can close the air supply or open the radiator valves.",
           "stale_minutes": "Required, default 5 (0 = off). If the water temperature has not been reported for this long, the sensor is treated as failed: the pump is forced on and you get a notification.",
           "exercise_days": "Required, default 3 (0 = off). If the pump has not run for this many days, it runs for one minute to keep it from seizing."
         }
@@ -135,6 +143,7 @@
           "refuel_trend": "Add logs trend, no flue sensor (°C/h)",
           "refuel_water_temp": "Add logs below water temp, no flue sensor (°C)",
           "refuel_delay_min": "Wait before add logs (minutes)",
+          "chimney_hours": "Chimney cleaning every (burning hours)",
           "auto_tune_logs": "Auto-tune add logs"
         },
         "data_description": {
@@ -143,7 +152,8 @@
           "flue_low_temp": "Required, default 90. With a flue sensor: below this flue temperature the fire counts as low. Used for Add logs.",
           "refuel_trend": "Required, default −5. Without a flue sensor: water falling at least this fast counts as a dying fire.",
           "refuel_water_temp": "Required, default 58. Without a flue sensor: only counts when the water is also below this temperature.",
-          "refuel_delay_min": "Required, default 3. The low-fire condition must last this long before Add logs turns on.",
+          "refuel_delay_min": "Required, default 10. The low-fire condition must last this long before Add logs turns on.",
+          "chimney_hours": "Required, default 0 (= off). The integration counts the hours the stove burns and sends a reminder when this many hours have passed since you last pressed the Chimney cleaned button.",
           "auto_tune_logs": "Required (on or off), default off. When on, each press of the Logs added button moves the threshold half-way toward your usual refuelling temperature. Needs 3 or more presses."
         }
       },
@@ -155,14 +165,18 @@
           "notify_entities_list": "Notification entities (optional, for example Telegram)",
           "telegram_chat_ids": "Telegram chat IDs (optional)",
           "notify_events": "Send notifications for",
-          "notify_persistent": "Also create a notification in Home Assistant"
+          "notify_persistent": "Also create a notification in Home Assistant",
+          "summary_enabled": "Daily summary",
+          "summary_time": "Daily summary time"
         },
         "data_description": {
           "notify_service": "Optional. The service to send messages to: a phone, for example notify.mobile_app_my_phone, or Telegram with telegram_bot.send_message. Separate several services with commas. Leave empty to send no messages (the stove_tpi_notification event is always fired).",
           "notify_entities_list": "Optional. Notify entities that receive the messages. The Telegram bot integration creates one notify entity for every allowed chat ID (for example notify.telegram_bot_chat). Pick them here to get the messages in Telegram.",
           "telegram_chat_ids": "Optional. Only used with telegram_bot.send_message in the service field. Chat IDs separated by commas, which must be allowed in the Telegram bot integration. Leave empty to use the bot's first allowed chat.",
           "notify_events": "Required. Choose which events are sent. The same kind of message is sent at most every 30 minutes.",
-          "notify_persistent": "Required (on or off), default off. Also shows each message in the Home Assistant notification list."
+          "notify_persistent": "Required (on or off), default off. Also shows each message in the Home Assistant notification list.",
+          "summary_enabled": "Required (on or off), default off. Sends one message a day with the burning time, fire starts, refuels, pump runtime and the highest temperatures.",
+          "summary_time": "Required, default 22:30. When the daily summary is sent."
         }
       },
       "schedule": {
@@ -206,7 +220,11 @@
         "water_high": "Water jacket temperature high",
         "esp_safe_mode": "ESP safe mode",
         "sensor_failed": "Water sensor failed",
-        "fire_out": "Fire is out"
+        "fire_out": "Fire is out",
+        "overheat_soon": "Overheat forecast",
+        "daily_summary": "Daily summary",
+        "maintenance": "Maintenance reminder",
+        "water_critical": "Water jacket critical"
       }
     },
     "night_preset": {

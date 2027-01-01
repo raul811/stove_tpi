@@ -1,0 +1,22 @@
+# Stove dashboard for a phone. In Home Assistant: Settings -> Dashboards -> Add dashboard,
+# open it, choose Edit -> three dots -> Raw configuration editor, and paste this.
+# The card "stove-tpi-card" comes with the integration (nothing to install).
+# The entity is the thermostat of the integration. If it is not climate.stove, use
+# Find and replace in the editor: climate.stove -> your thermostat
+title: Stove
+views:
+  - title: Stove
+    path: stove
+    icon: mdi:fireplace
+    cards:
+      - type: custom:stove-tpi-card
+        entity: climate.stove
+      - type: thermostat
+        entity: climate.stove
+      - type: history-graph
+        title: Last 12 hours
+        hours_to_show: 12
+        entities:
+          - entity: sensor.stove_water_temperature
+          - entity: sensor.stove_flue_temperature
+          - entity: sensor.stove_outdoor_temperature

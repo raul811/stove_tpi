@@ -1,7 +1,12 @@
+from pathlib import Path
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.storage import Store
+from homeassistant.loader import async_get_integration
+from homeassistant.helpers.typing import ConfigType
 
 from .const import *
 from .hub import Hub
@@ -14,6 +19,21 @@ STRUCT_KEYS = [
     CONF_CYCLE, CONF_TREND_WINDOW, CONF_MIN_ON,
     CONF_P_AWAY, CONF_P_ECO, CONF_P_COMFORT, CONF_P_BOOST,
 ]
+
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Serve the dashboard card that ships with the integration and load it in the frontend."""
+    from homeassistant.components.frontend import add_extra_js_url
+    from homeassistant.components.http import StaticPathConfig
+
+    integration = await async_get_integration(hass, DOMAIN)
+    www = Path(__file__).parent / "www"
+    await hass.http.async_register_static_paths([StaticPathConfig(CARD_BASE_URL, str(www), False)])
+    add_extra_js_url(hass, f"{CARD_BASE_URL}/{CARD_FILE}?v={integration.version}")
+    return True
 
 
 def _struct(entry):

@@ -108,8 +108,12 @@
           "overheat_release": "Marjă de eliberare supraîncălzire (°C)",
           "cooling_trend": "Tendință de răcire pentru oprire (°C/h)",
           "cooling_water_temp": "Oprire la răcire sub temperatura apei (°C)",
-          "water_high_temp": "Alertă apă prea fierbinte (°C)",
-          "flue_high_temp": "Alertă gaze de coș prea fierbinți (°C)",
+          "water_high_temp": "Alertă de avertizare: apă fierbinte (°C)",
+          "flue_high_temp": "Alertă de avertizare: gaze coș fierbinți (°C)",
+          "high_remind_min": "Repetare avertizare (minute)",
+          "water_critical_temp": "Alertă critică: apă (°C)",
+          "critical_remind_min": "Repetare alertă critică (minute)",
+          "overheat_forecast_min": "Prognoză supraîncălzire (minute)",
           "stale_minutes": "Senzor de apă blocat după (minute)",
           "exercise_days": "Exercițiu pompă la fiecare (zile)"
         },
@@ -117,10 +121,14 @@
           "min_water_temp": "Obligatoriu, implicit 45 (30–60). Sub această temperatură a apei pompa rămâne oprită, ca apa rece să nu răcească casa.",
           "max_water_temp": "Obligatoriu, implicit 65 (50–70). La sau peste această valoare pompa este forțată să meargă ca să elimine căldura. Ține-o sub limita de siguranță a instalației.",
           "overheat_release": "Obligatoriu, implicit 3 (0–10). După o supraîncălzire pompa merge până când apa scade cu atâtea grade sub limita de mai sus. 0 o oprește imediat.",
-          "cooling_trend": "Obligatoriu, implicit −10. Dacă apa scade cel puțin la fel de repede, focul se stinge și pompa se oprește (doar cât apa e sub setarea următoare).",
+          "cooling_trend": "Obligatoriu, implicit −20. Dacă apa scade cel puțin la fel de repede, focul se stinge și pompa se oprește (doar cât apa e sub setarea următoare).",
           "cooling_water_temp": "Obligatoriu, implicit 55. Oprirea la răcire se aplică doar cât apa este sub această temperatură.",
-          "water_high_temp": "Obligatoriu, implicit 60 (0 = oprit). Când cămașa de apă atinge această temperatură primești un eveniment și un mesaj, iar senzorul „Temperatură apă ridicată” se aprinde. Ține-o sub temperatura de pornire forțată ca să primești mai întâi o avertizare.",
-          "flue_high_temp": "Obligatoriu, implicit 150 (0 = oprit). Când gazele din coș ating această temperatură primești un eveniment și un mesaj, iar senzorul „Temperatură gaze coș ridicată” se aprinde. Are nevoie de senzor de coș.",
+          "water_high_temp": "Obligatoriu, implicit 65 (0 = oprit). Nivelul de avertizare. Când cămașa de apă atinge această temperatură primești imediat un mesaj, apoi un memento la fiecare „Repetare avertizare” minute cât timp rămâne deasupra, iar senzorul „Temperatură apă ridicată” se aprinde. Ține-o sub alerta critică.",
+          "flue_high_temp": "Obligatoriu, implicit 150 (0 = oprit). Când gazele din coș ating această temperatură primești imediat un mesaj, apoi un memento la fiecare „Repetare avertizare” minute cât timp rămân deasupra. Are nevoie de senzor de coș.",
+          "high_remind_min": "Obligatoriu, implicit 30. Cât timp apa sau coșul rămân peste limita de avertizare, mesajul se repetă la acest interval. O nouă avertizare după ce temperatura a scăzut și a urcat din nou este reținută până trece acest timp (evenimentul se declanșează totuși).",
+          "water_critical_temp": "Obligatoriu, implicit 75 (0 = oprit). Când cămașa de apă trece peste această temperatură primești imediat un mesaj, apoi un memento la câteva minute cât timp nu se răcește. Ține-o peste nivelul de avertizare.",
+          "critical_remind_min": "Obligatoriu, implicit 10. Cât timp apa rămâne peste limita critică și nu se răcește, mesajul se repetă la acest interval. Dacă se răcește, nu se trimite mesaj (evenimentul se declanșează totuși).",
+          "overheat_forecast_min": "Obligatoriu, implicit 15 (0 = oprit). Când apa crește repede și va atinge temperatura de pornire forțată în atâtea minute, primești o avertizare timpurie, ca să poți închide aerul sau deschide robinetele caloriferelor.",
           "stale_minutes": "Obligatoriu, implicit 5 (0 = oprit). Dacă temperatura apei nu mai este raportată atâta timp, senzorul e considerat defect: pompa este forțată și primești o notificare.",
           "exercise_days": "Obligatoriu, implicit 3 (0 = oprit). Dacă pompa nu a mers atâtea zile, merge un minut ca să nu se blocheze."
         }
@@ -135,6 +143,7 @@
           "refuel_trend": "Tendință pentru „adaugă lemne”, fără senzor coș (°C/h)",
           "refuel_water_temp": "„Adaugă lemne” sub temperatura apei, fără senzor coș (°C)",
           "refuel_delay_min": "Așteptare înainte de „adaugă lemne” (minute)",
+          "chimney_hours": "Curățarea coșului la fiecare (ore de ardere)",
           "auto_tune_logs": "Auto-reglare „adaugă lemne”"
         },
         "data_description": {
@@ -143,7 +152,8 @@
           "flue_low_temp": "Obligatoriu, implicit 90. Cu senzor de coș: sub această temperatură focul este considerat scăzut. Se folosește pentru „Adaugă lemne”.",
           "refuel_trend": "Obligatoriu, implicit −5. Fără senzor de coș: apa care scade cel puțin la fel de repede înseamnă foc care se stinge.",
           "refuel_water_temp": "Obligatoriu, implicit 58. Fără senzor de coș: se aplică doar când apa este și sub această temperatură.",
-          "refuel_delay_min": "Obligatoriu, implicit 3. Starea de foc scăzut trebuie să dureze atât înainte să se aprindă „Adaugă lemne”.",
+          "refuel_delay_min": "Obligatoriu, implicit 10. Starea de foc scăzut trebuie să dureze atât înainte să se aprindă „Adaugă lemne”.",
+          "chimney_hours": "Obligatoriu, implicit 0 (= oprit). Integrarea numără orele cât arde soba și trimite un memento când au trecut atâtea ore de la ultima apăsare pe butonul „Coș curățat”.",
           "auto_tune_logs": "Obligatoriu (pornit sau oprit), implicit oprit. Când e pornit, fiecare apăsare pe butonul „Lemne adăugate” mută pragul la jumătatea drumului spre temperatura la care obișnuiești să pui lemne. Are nevoie de cel puțin 3 apăsări."
         }
       },
@@ -155,14 +165,18 @@
           "notify_entities_list": "Entități de notificare (opțional, de exemplu Telegram)",
           "telegram_chat_ids": "ID-uri de chat Telegram (opțional)",
           "notify_events": "Trimite notificări pentru",
-          "notify_persistent": "Creează și o notificare în Home Assistant"
+          "notify_persistent": "Creează și o notificare în Home Assistant",
+          "summary_enabled": "Rezumat zilnic",
+          "summary_time": "Ora rezumatului zilnic"
         },
         "data_description": {
           "notify_service": "Opțional. Serviciul către care se trimit mesajele: un telefon, de exemplu notify.mobile_app_telefonul_meu, sau Telegram cu telegram_bot.send_message. Separă mai multe servicii cu virgulă. Lasă gol ca să nu trimiți mesaje (evenimentul stove_tpi_notification este mereu declanșat).",
           "notify_entities_list": "Opțional. Entități notify care primesc mesajele. Integrarea Telegram bot creează câte o entitate notify pentru fiecare ID de chat permis (de exemplu notify.telegram_bot_chat). Alege-le aici ca să primești mesajele în Telegram.",
           "telegram_chat_ids": "Opțional. Folosit doar cu telegram_bot.send_message din câmpul de servicii. ID-uri de chat separate prin virgulă, care trebuie permise în integrarea Telegram bot. Lasă gol ca să se folosească primul chat permis al botului.",
           "notify_events": "Obligatoriu. Alege ce evenimente se trimit. Același tip de mesaj se trimite cel mult o dată la 30 de minute.",
-          "notify_persistent": "Obligatoriu (pornit sau oprit), implicit oprit. Arată fiecare mesaj și în lista de notificări din Home Assistant."
+          "notify_persistent": "Obligatoriu (pornit sau oprit), implicit oprit. Arată fiecare mesaj și în lista de notificări din Home Assistant.",
+          "summary_enabled": "Obligatoriu (pornit sau oprit), implicit oprit. Trimite un mesaj pe zi cu timpul de ardere, aprinderile, alimentările, timpul pompei și temperaturile maxime.",
+          "summary_time": "Obligatoriu, implicit 22:30. Când se trimite rezumatul zilnic."
         }
       },
       "schedule": {
@@ -206,7 +220,11 @@
         "water_high": "Temperatură apă ridicată",
         "esp_safe_mode": "Mod siguranță ESP",
         "sensor_failed": "Senzor de apă defect",
-        "fire_out": "Focul s-a stins"
+        "fire_out": "Focul s-a stins",
+        "overheat_soon": "Prognoză supraîncălzire",
+        "daily_summary": "Rezumat zilnic",
+        "maintenance": "Memento întreținere",
+        "water_critical": "Cămașă de apă critică"
       }
     },
     "night_preset": {

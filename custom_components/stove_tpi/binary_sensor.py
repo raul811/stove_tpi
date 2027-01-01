@@ -9,6 +9,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     entities = [
         AddLogsSensor(hub, entry), PumpRunningSensor(hub, entry), WaterProblemSensor(hub, entry),
         HighTempSensor(hub, entry, "water_high", "Water temperature high"),
+        HighTempSensor(hub, entry, "water_critical", "Water temperature critical"),
     ]
     if {**entry.data, **entry.options}.get(CONF_FLUE):
         entities.append(HighTempSensor(hub, entry, "flue_high", "Flue gas temperature high"))

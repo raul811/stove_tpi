@@ -17,6 +17,7 @@ LIVE = [
     ("outdoor_temperature", "Outdoor temperature", C, TEMP, None, 1),
     ("pump_on_percent", "Pump on percent", PERCENTAGE, None, "mdi:percent", 0),
     ("logs_eta_min", "Logs needed in", UnitOfTime.MINUTES, SensorDeviceClass.DURATION, "mdi:timer-sand", 0),
+    ("overheat_eta_min", "Overheat in", UnitOfTime.MINUTES, SensorDeviceClass.DURATION, "mdi:alarm-light-outline", 0),
 ]
 FLUE = ("flue_temperature", "Flue temperature", C, TEMP, None, 1)
 HEAT = [
@@ -43,7 +44,20 @@ async def async_setup_entry(hass, entry, async_add_entities):
         LastLogsSensor(hub, entry),
         StatSensor(hub, entry, "logs_today", "Logs added today", lambda h: h.logs_today()),
         StatSensor(hub, entry, "logs_7_days", "Logs added (7 days)", lambda h: h.logs_last_days(7)),
+        StatSensor(hub, entry, "burn_hours_today", "Burn time today", lambda h: round(h.stats.get("burn_min", 0) / 60, 1),
+                   UnitOfTime.HOURS, "mdi:fire-circle", SensorDeviceClass.DURATION, 1),
+        StatSensor(hub, entry, "pump_hours_today", "Pump runtime today", lambda h: round(h.stats.get("pump_min", 0) / 60, 1),
+                   UnitOfTime.HOURS, "mdi:pump", SensorDeviceClass.DURATION, 1),
+        StatSensor(hub, entry, "max_water_today", "Max water today", lambda h: h.stats.get("max_water"),
+                   C, "mdi:thermometer-high", TEMP, 1),
+        StatSensor(hub, entry, "fire_starts_today", "Fire starts today", lambda h: h.stats.get("starts", 0),
+                   "starts", "mdi:fire"),
+        StatSensor(hub, entry, "chimney_hours", "Burn hours since chimney cleaning", lambda h: round(h.chimney_min / 60, 1),
+                   UnitOfTime.HOURS, "mdi:broom", SensorDeviceClass.DURATION, 1),
     ]
+    if conf.get(CONF_FLUE):
+        entities.append(StatSensor(hub, entry, "max_flue_today", "Max flue today", lambda h: h.stats.get("max_flue"),
+                                   C, "mdi:chimney", TEMP, 1))
     async_add_entities(entities)
 
 
@@ -95,13 +109,15 @@ class EnergySensor(_Base):
 
 
 class StatSensor(_Base):
-    _attr_icon = "mdi:fire"
-    _attr_native_unit_of_measurement = "logs"
-
-    def __init__(self, hub, entry, key, name, fn):
+    def __init__(self, hub, entry, key, name, fn, unit="logs", icon="mdi:fire", device_class=None, precision=None):
         super().__init__(hub, entry, key)
         self._attr_name = name
         self._fn = fn
+        self._attr_native_unit_of_measurement = unit
+        self._attr_icon = icon
+        self._attr_device_class = device_class
+        if precision is not None:
+            self._attr_suggested_display_precision = precision
 
     @property
     def native_value(self):

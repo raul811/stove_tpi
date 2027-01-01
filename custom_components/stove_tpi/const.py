@@ -36,8 +36,8 @@ DEFAULTS = {
     CONF_FLUE_LOW: 90,
     CONF_REFUEL_TREND: -5,
     CONF_REFUEL_WATER: 58,
-    CONF_REFUEL_DELAY: 3,
-    CONF_COOL_TREND: -10,
+    CONF_REFUEL_DELAY: 10,
+    CONF_COOL_TREND: -20,
     CONF_COOL_WATER: 55,
     CONF_P_AWAY: 15,
     CONF_P_ECO: 18,
@@ -69,8 +69,15 @@ CONF_EXERCISE_DAYS = "exercise_days"
 CONF_FLOW = "flow_lpm"
 CONF_WATER_HIGH = "water_high_temp"
 CONF_FLUE_HIGH = "flue_high_temp"
+CONF_HIGH_REMIND = "high_remind_min"
+CONF_WATER_CRITICAL = "water_critical_temp"
+CONF_CRITICAL_REMIND = "critical_remind_min"
 CONF_START_FLUE = "fire_start_flue_temp"
 CONF_START_TREND = "fire_start_trend"
+CONF_OVERHEAT_FORECAST = "overheat_forecast_min"
+CONF_CHIMNEY_HOURS = "chimney_hours"
+CONF_SUMMARY_ENABLED = "summary_enabled"
+CONF_SUMMARY_TIME = "summary_time"
 CONF_NOTIFY_SERVICE = "notify_service"
 CONF_NOTIFY_EVENTS = "notify_events"
 CONF_NOTIFY_PERSISTENT = "notify_persistent"
@@ -81,13 +88,21 @@ CONF_NIGHT_PRESET = "night_preset"
 
 EVENT_NOTIFICATION = "stove_tpi_notification"
 NOTIFY_KINDS = [
-    "fire_started", "add_logs", "logs_soon", "overheating", "flue_high", "water_high",
-    "esp_safe_mode", "sensor_failed", "fire_out",
+    "fire_started", "add_logs", "logs_soon", "overheating", "overheat_soon", "flue_high", "water_high", "water_critical",
+    "esp_safe_mode", "sensor_failed", "fire_out", "daily_summary", "maintenance",
 ]
 NIGHT_PRESETS = ["away", "eco", "comfort", "boost"]
 NOTIFY_COOLDOWN_S = 1800   # same kind of message at most every 30 minutes
-NOTIFY_COOLDOWN_BY_KIND = {"flue_high": 600, "water_high": 600}   # high temperatures repeat sooner
-HIGH_REMIND_S = 600        # while a temperature stays high, remind every 10 minutes
+NOTIFY_COOLDOWN_BY_KIND = {"flue_high": 600, "water_high": 600, "water_critical": 30}   # high temperatures repeat sooner
+CRITICAL_COOLING_TREND = -3   # °C/h: water falling at least this fast counts as cooling down
+FIRE_OUT_FLUE = 40         # flue below this = the fire is out, even if the water is still warm
+ADD_LOGS_HOT_MARGIN = 30   # the fire must have been this far above the low limit in the last 2 hours
+ADD_LOGS_REARM_S = 1800    # after an add-logs alert ended, wait this long before the next one
+PEAK_WINDOW_MIN = 120
+OVERHEAT_SUSTAIN_S = 300   # the forecast must hold this long (5 minutes) before it is sent
+OVERHEAT_REARM_BELOW = 10  # sent once per heating cycle: re-armed when the water is this far below the limit
+OVERHEAT_MIN_TREND = 15    # the water must rise at least this fast (°C/h) for a forecast
+FIRE_OUT_CONFIRM_S = 600   # the flue must stay cold this long before 'the fire is out' is sent
 FIRE_OUT_MIN_MINUTES = 10   # the fire must have been out this long before a new start counts
 FIRE_START_HYSTERESIS = 15  # flue degrees below the start temperature before the fire counts as out
 HIGH_HYSTERESIS = 3        # degrees below the limit before the alert is cleared
@@ -101,18 +116,30 @@ TUNABLES.update({
     CONF_FLOW: ("Radiator flow rate", 0, 60, 0.5, "L/min", "mdi:water-pump"),
     CONF_WATER_HIGH: ("Water high alert", 0, 90, 1, "°C", "mdi:thermometer-alert"),
     CONF_FLUE_HIGH: ("Flue gas high alert", 0, 400, 1, "°C", "mdi:chimney"),
+    CONF_HIGH_REMIND: ("Warning alert repeat", 5, 240, 5, "min", "mdi:timer-alert-outline"),
+    CONF_WATER_CRITICAL: ("Critical water alert", 0, 95, 1, "°C", "mdi:alert-octagon"),
+    CONF_CRITICAL_REMIND: ("Critical alert repeat", 1, 60, 1, "min", "mdi:timer-alert-outline"),
     CONF_START_FLUE: ("Fire start flue temp", 0, 200, 1, "°C", "mdi:fire"),
     CONF_START_TREND: ("Fire start water trend", 0, 60, 1, "°C/h", "mdi:trending-up"),
+    CONF_OVERHEAT_FORECAST: ("Overheat forecast", 0, 60, 1, "min", "mdi:alarm-light-outline"),
+    CONF_CHIMNEY_HOURS: ("Chimney cleaning every", 0, 2000, 10, "h", "mdi:broom"),
 })
 DEFAULTS.update({
     CONF_OVERHEAT_RELEASE: 3,
     CONF_STALE_MIN: 5,
     CONF_EXERCISE_DAYS: 3,
     CONF_FLOW: 0,
-    CONF_WATER_HIGH: 60,
+    CONF_WATER_HIGH: 65,
+    CONF_HIGH_REMIND: 30,
     CONF_FLUE_HIGH: 150,
+    CONF_WATER_CRITICAL: 75,
+    CONF_CRITICAL_REMIND: 10,
     CONF_START_FLUE: 60,
     CONF_START_TREND: 10,
+    CONF_OVERHEAT_FORECAST: 15,
+    CONF_CHIMNEY_HOURS: 0,
+    CONF_SUMMARY_ENABLED: False,
+    CONF_SUMMARY_TIME: "22:30:00",
     CONF_NOTIFY_EVENTS: list(NOTIFY_KINDS),
     CONF_NOTIFY_PERSISTENT: False,
     CONF_SCHEDULE_ENABLED: False,
@@ -125,6 +152,10 @@ CONF_NOTIFY_ENTITIES = "notify_entities_list"
 CONF_TELEGRAM_CHATS = "telegram_chat_ids"
 NOTIFY_ICONS = {
     "fire_started": "🪵",
+    "overheat_soon": "🚨",
+    "water_critical": "🆘",
+    "daily_summary": "📊",
+    "maintenance": "🧹",
     "add_logs": "🔥",
     "logs_soon": "⏳",
     "overheating": "🌡️",
@@ -134,3 +165,41 @@ NOTIFY_ICONS = {
     "sensor_failed": "⚠️",
     "fire_out": "💨",
 }
+
+# Dashboard card: key -> (platform, unique id suffix). The thermostat publishes the real entity IDs
+# (also after you renamed them) in its attribute `card_entities`.
+CARD_ENTITIES = {
+    "water_temperature": ("sensor", "water_temperature"),
+    "flue_temperature": ("sensor", "flue_temperature"),
+    "outdoor_temperature": ("sensor", "outdoor_temperature"),
+    "water_trend": ("sensor", "water_trend_per_hour"),
+    "pump_percent": ("sensor", "pump_on_percent"),
+    "reason": ("sensor", "reason"),
+    "safety_zone": ("sensor", "safety_zone"),
+    "fire_status": ("sensor", "fire_status"),
+    "logs_eta": ("sensor", "logs_eta_min"),
+    "overheat_eta": ("sensor", "overheat_eta_min"),
+    "burn_today": ("sensor", "burn_hours_today"),
+    "pump_today": ("sensor", "pump_hours_today"),
+    "max_water_today": ("sensor", "max_water_today"),
+    "max_flue_today": ("sensor", "max_flue_today"),
+    "starts_today": ("sensor", "fire_starts_today"),
+    "logs_today": ("sensor", "logs_today"),
+    "chimney_hours": ("sensor", "chimney_hours"),
+    "last_logs": ("sensor", "last_logs"),
+    "last_fire": ("sensor", "last_fire_start"),
+    "return_temperature": ("sensor", "return_temperature"),
+    "delta_t": ("sensor", "delta_t"),
+    "heat_power": ("sensor", "heat_power_kw"),
+    "pump_running": ("binary_sensor", "pump_running"),
+    "add_logs": ("binary_sensor", "add_logs"),
+    "water_problem": ("binary_sensor", "water_problem"),
+    "water_high": ("binary_sensor", "water_high"),
+    "water_critical": ("binary_sensor", "water_critical"),
+    "flue_high": ("binary_sensor", "flue_high"),
+    "esp_safe_mode": ("binary_sensor", "esp_safe_mode"),
+    "logs_added": ("button", "logs_added"),
+    "chimney_cleaned": ("button", "chimney_cleaned"),
+}
+CARD_BASE_URL = "/stove_tpi_static"
+CARD_FILE = "stove-tpi-card.js"

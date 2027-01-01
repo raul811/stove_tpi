@@ -2,8 +2,14 @@
 
 <p align="center"><img src="docs/banner.png" alt="Stove TPI Controller" width="640"></p>
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
-[![Version](https://img.shields.io/badge/version-2.5.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.9.1-blue.svg)](CHANGELOG.md)
+[![Tests](https://github.com/raul811/stove_tpi/actions/workflows/tests.yaml/badge.svg)](https://github.com/raul811/stove_tpi/actions/workflows/tests.yaml)
+
+**Install in one click**
+
+| Home Assistant **2026.11 or newer** (Marketplace) | Home Assistant **2026.10 or older** (HACS) |
+|:--:|:--:|
+| [![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=raul811&repository=stove_tpi&category=integration) | [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=raul811&repository=stove_tpi&category=integration) |
 
 A Home Assistant integration for a **wood stove with a water jacket** that heats your radiators
 through a circulation pump. You cannot switch a wood fire on or off, so the only thing you control
@@ -30,13 +36,17 @@ logs on the fire**, and sends you notifications and Home Assistant events.
 - [Add logs, logs soon and fuel statistics](#add-logs-logs-soon-and-fuel-statistics)
 - [Notifications, Telegram and events](#notifications-telegram-and-events)
 - [Fire started (morning start)](#fire-started-morning-start)
+- [Critical water alert](#critical-water-alert)
+- [Overheat forecast](#overheat-forecast)
+- [Daily summary and statistics](#daily-summary-and-statistics)
+- [Chimney cleaning reminder](#chimney-cleaning-reminder)
 - [High temperature alerts](#high-temperature-alerts)
 - [Safety features](#safety-features)
 - [ESP safe mode](#esp-safe-mode)
 - [Night schedule](#night-schedule)
 - [Heat delivered estimate](#heat-delivered-estimate)
 - [Presets](#presets)
-- [Dashboard example](#dashboard-example)
+- [Dashboard card](#dashboard-card)
 - [Safety](#safety)
 - [First-day test plan](#first-day-test-plan)
 - [Troubleshooting](#troubleshooting)
@@ -58,6 +68,9 @@ logs on the fire**, and sends you notifications and Home Assistant events.
 - **Logs added** button, **auto-tune** and **fuel statistics** (today and 7 days).
 - **Notifications** to your phone **and Telegram**, plus a Home Assistant **event** for your own automations.
 - **Pump exercise** so the pump does not seize when it is not used.
+- **Overheat forecast**: an early warning when the water is rising fast.
+- **Daily summary and statistics** (burn time, pump runtime, fire starts, highest temperatures) and a **chimney cleaning reminder**.
+- A **dashboard card** that comes with the integration: a drawn wood stove with the water jacket, the flue sensor and the pump, gauges, status and buttons.
 - **Night schedule** that switches the preset automatically.
 - **Heat delivered estimate** from an optional return sensor and the pump flow rate.
 - **One place for settings**: a menu in the integration's Settings. The dashboard only shows live values.
@@ -81,7 +94,7 @@ Before TPI is applied, the **water temperature** puts the stove in one of four z
 |------|-----------|------|
 | **hot** | water ≥ *forced-on* temperature, **or the water sensor is unavailable or silent**, **or the ESP safety lock is on** | forced **on** all cycle |
 | **cold** | water < *pump-off* temperature | **off** |
-| **cooling** | water trend ≤ *cooling trend* while water < *cooling water temp* | **off** (fire is dying, don't drain the jacket) |
+| **cooling** | water trend ≤ *cooling trend* while water < *cooling water temp*, **and with a flue sensor the flue is low too** | **off** (fire is dying, don't drain the jacket) |
 | **ok** | everything else | TPI decides |
 
 After an overheat the zone stays *hot* until the water is *release margin* degrees below the limit
@@ -90,7 +103,8 @@ sensor is unavailable the pump stays off (unless the zone is *hot*).
 
 ## Requirements
 
-- Home Assistant **2026.11** or newer.
+- Home Assistant **2024.8** or newer. It is developed and tested on **2026.11 and newer**; on older versions it uses the older climate properties but has not been tested there, please report problems.
+  The icon needs 2026.3 or newer and shows nothing on older versions.
 - A **water jacket temperature sensor** (for example a DS18B20 on the outlet pipe).
 - An **indoor** and an **outdoor** temperature sensor in Home Assistant.
 - A controllable entity for the pump: a **switch** (for example an ESPHome relay), an **input boolean**, a **light** or a **fan**. A *binary sensor* cannot be used, because it is read-only.
@@ -102,19 +116,44 @@ without Wi-Fi or Home Assistant, with adjustable on and off temperatures. Adjust
 
 ## Installation
 
-### HACS (recommended)
+First check your Home Assistant version (**Settings → About**). Home Assistant **2026.11** built HACS into the core under a new name, the **Marketplace**, so the
+way to install depends on your version:
 
-1. In HACS open the three-dot menu → **Custom repositories**.
-2. Add `https://github.com/YOUR_GITHUB_USER/stove_tpi` with category **Integration**.
-3. Install **Stove TPI Controller** and **restart Home Assistant**.
+| Your Home Assistant | Install with | One-click button |
+|---------------------|--------------|------------------|
+| **2026.11 or newer** | the built-in **Marketplace** (**Settings → Marketplace**) | [![Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=raul811&repository=stove_tpi&category=integration) |
+| **2026.10 or older** | **HACS** (the Home Assistant Community Store) | [![HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=raul811&repository=stove_tpi&category=integration) |
+
+The buttons use [My Home Assistant](https://my.home-assistant.io/): the first time it asks for the address of your Home Assistant, then it opens
+the right page in your own instance.
+
+### Home Assistant 2026.11 or newer: Marketplace
+
+1. Press the **Marketplace** button above. Home Assistant opens this repository in **Settings → Marketplace**.
+2. Press **Download** and choose the newest version.
+3. **Restart Home Assistant.**
+4. Go to **Settings → Devices & Services → Add Integration → Stove TPI Controller**.
+
+If the button does not open the repository, go to **Settings → Marketplace**, add `https://github.com/raul811/stove_tpi` as a custom repository with the
+category **Integration**, and download it from the list. If you already had HACS, Home Assistant moved it to the Marketplace by itself on the first start of 2026.11,
+and what you installed before is still there.
+
+### Home Assistant 2026.10 or older: HACS
+
+1. You need HACS first. If you do not have it, install it with the [HACS download guide](https://www.hacs.xyz/docs/use/download/download/)
+   (on Home Assistant OS the [add-on shortcut](https://my.home-assistant.io/redirect/supervisor_addon/?addon=cb646a50_get&repository_url=https%3A%2F%2Fgithub.com%2Fhacs%2Faddons) installs it).
+2. Press the **HACS** button above. If it does not open the repository, in HACS open the three-dot menu → **Custom repositories**, add
+   `https://github.com/raul811/stove_tpi` with the category **Integration**.
+3. Open **Stove TPI Controller** in HACS, press **Download**, then **restart Home Assistant**.
+4. Go to **Settings → Devices & Services → Add Integration → Stove TPI Controller**.
+
+When you later update Home Assistant to 2026.11, the integration keeps working and updates then come through the Marketplace.
 
 ### Manual
 
-1. Download `stove_tpi.zip` from the [latest release](../../releases/latest).
+1. Download `stove_tpi.zip` from the [latest release](https://github.com/raul811/stove_tpi/releases/latest).
 2. Unzip it into `config/custom_components/stove_tpi/`.
-3. Restart Home Assistant.
-
-Then go to **Settings → Devices & Services → Add Integration → Stove TPI Controller**.
+3. Restart Home Assistant, then add the integration as above.
 
 ## Settings
 
@@ -156,12 +195,17 @@ ones. The device page only shows live values and the Logs added button. Nothing 
 | `binary_sensor.stove_pump_running` | binary sensor | The pump is physically on |
 | `binary_sensor.stove_water_sensor_problem` | binary sensor | The water sensor is unavailable or silent |
 | `binary_sensor.stove_water_temperature_high` | binary sensor | The water jacket is above its alert limit |
+| `binary_sensor.stove_water_temperature_critical` | binary sensor | The water jacket is above the critical limit (default 75 °C) |
 | `binary_sensor.stove_flue_gas_temperature_high` | binary sensor | The flue gas is above its alert limit (only with a flue sensor) |
 | `binary_sensor.stove_esp_safe_mode` | binary sensor | The ESP safety lock is on (only with the lock sensor) |
 | `button.stove_logs_added` | button | Press it when you add logs |
 | `sensor.stove_last_fire_started` | sensor | When the stove was last lit after being out |
 | `sensor.stove_last_logs_added` | sensor | Time of the last refuel, average interval, suggestions |
 | `sensor.stove_logs_added_today`, `sensor.stove_logs_added_7_days` | sensor | Fuel statistics |
+| `sensor.stove_burn_time_today`, `sensor.stove_pump_runtime_today`, `sensor.stove_max_water_today`, `sensor.stove_max_flue_today`, `sensor.stove_fire_starts_today` | sensor | Statistics of today (they start again at midnight) |
+| `sensor.stove_burn_hours_since_chimney_cleaning` | sensor | Burning hours since you pressed *Chimney cleaned* |
+| `sensor.stove_overheat_in` | sensor | Forecast: minutes until the water reaches the forced-on temperature (only while it rises fast) |
+| `button.stove_chimney_cleaned` | button | Press it after you cleaned the chimney |
 | `sensor.stove_return_temperature`, `sensor.stove_temperature_difference`, `sensor.stove_heat_power_estimate`, `sensor.stove_heat_delivered_estimate` | sensor | Only with a return sensor, see [Heat delivered estimate](#heat-delivered-estimate) |
 
 The main values are also attributes of `climate.stove` (`reason`, `on_percent`, `safety_zone`, `water_temperature`,
@@ -178,9 +222,14 @@ Open **Configure** on the integration. Each field has a description.
 | Pump off below water temp | 45 °C | 30–60 | Below this the pump is off (cold water would cool the house) |
 | Pump forced on above water temp | 65 °C | 50–70 | Above this the pump always runs |
 | Overheat release margin | 3 °C | 0–10 | After an overheat the pump runs until the water is this far below the limit |
-| Cooling cut-off trend | −10 °C/h | −60–0 | Water falling at least this fast means the fire is dying |
+| Cooling cut-off trend | −20 °C/h | −60–0 | Water falling at least this fast means the fire is dying |
 | Cooling cut-off below water temp | 55 °C | 40–70 | The cooling cut-off only applies under this water temperature |
-| Water high alert | 60 °C | 0–90 | Event and message when the water jacket reaches this (0 = off) |
+| Overheat forecast | 15 min | 0–60 | Early warning when the water will reach the forced-on temperature within this time (0 = off) |
+| Chimney cleaning every | 0 h | 0–2000 | Reminder after this many burning hours (0 = off) |
+| Water high alert (warning) | 65 °C | 0–90 | Warning message when the water jacket reaches this, repeated while it stays above (0 = off) |
+| Warning alert repeat | 30 min | 5–240 | How often the warning is repeated (water and flue) |
+| Critical water alert | 75 °C | 0–95 | Critical message at once, then repeated while it is not cooling down (0 = off) |
+| Critical alert repeat | 10 min | 1–60 | How often the critical message is repeated |
 | Flue gas high alert | 150 °C | 0–400 | Event and message when the flue gas reaches this (0 = off) |
 | Water sensor stale after | 5 min | 0–60 | No report for this long counts as a failed sensor (0 = off) |
 | Pump exercise every | 3 days | 0–30 | Runs the pump one minute if it was idle this long (0 = off) |
@@ -189,7 +238,7 @@ Open **Configure** on the integration. Each field has a description.
 | Fire low below flue temp | 90 °C | 30–300 | Flue under this means the fire is low |
 | Add logs trend (no flue sensor) | −5 °C/h | −60–0 | Used only without a flue sensor |
 | Add logs below water temp (no flue sensor) | 58 °C | 40–70 | Used only without a flue sensor |
-| Wait before add logs | 3 min | 0–30 | Condition must last this long before "add logs" turns on |
+| Wait before add logs | 10 min | 0–30 | Condition must last this long before "add logs" turns on |
 
 **Tuning the TPI:** start with the defaults and change one value a day.
 
@@ -205,12 +254,18 @@ acts first.
 The **Add logs** sensor turns on when:
 
 1. the mode is **Heat** and the room is below the target, **and**
-2. the fire is low, which means:
-   - **with a flue sensor:** flue temperature below *Fire low below flue temp* and the water not rising, or
-   - **without one:** the water falling faster than the *Add logs trend* while below the *Add logs below water temp*, **and**
-3. the condition has lasted at least *Wait before add logs*.
+2. the fire is low **after it was clearly hotter**, which means:
+   - **with a flue sensor:** the flue is below *Fire low below flue temp*, and in the last 2 hours it was at least 30 °C above that limit (so a fire that is only starting never counts), or
+   - **without one:** the water is falling faster than the *Add logs trend* while below the *Add logs below water temp*, **and**
+3. the condition has lasted at least *Wait before add logs* (default 10 minutes), **and**
+4. at least 30 minutes have passed since the previous alert ended.
 
 It turns off again when the flue climbs about 15 °C above the threshold, or when you press **Logs added**.
+With a flue sensor, if the flue falls below 40 °C the status becomes **out** even while the water is still warm.
+
+**Set *Fire low below flue temp* from your own stove.** Look at the flue temperature when you usually add logs (the sensor's history
+graph shows it) and put the limit about 10 °C above it. The fire must have been 30 °C above this limit to count as "was hot", so the limit
+must not be higher than your normal flue peak minus 30.
 
 **Logs needed in** is a forecast. It takes how fast the flue (or the water, without a flue sensor) is cooling and
 estimates the minutes until the threshold. You also get a *logs soon* message when it is 10 minutes away.
@@ -242,7 +297,7 @@ Messages are sent from the Settings (**Notifications** page). You can use any mi
 | **Telegram chat IDs** | Only with `telegram_bot.send_message`: chat IDs separated by commas. Empty uses the bot's first allowed chat |
 
 Each message has an emoji in its title (🔥 add logs, ⏳ logs soon, 🌡️ overheating, 🛡️ ESP safe mode, ⚠️ sensor failed, 💨 fire is out).
-Choose which events are sent. The same kind of message is sent at most every 30 minutes. You can also create a persistent
+Choose which events are sent. The same kind of message is sent at most every 30 minutes (the warning follows its own repeat setting, the critical alert every 10 minutes). You can also create a persistent
 notification inside Home Assistant.
 
 | Event | Sent when |
@@ -251,8 +306,12 @@ notification inside Home Assistant.
 | **Add logs** | The fire is low and the house needs heat |
 | **Logs needed soon** | The forecast says logs are needed in about 10 minutes |
 | **Overheating** | The water reached the forced-on temperature |
+| **Overheat forecast** | The water is rising fast and will reach the forced-on temperature soon (see [Overheat forecast](#overheat-forecast)) |
+| **Daily summary** | Once a day at the time you set (see [Daily summary and statistics](#daily-summary-and-statistics)) |
+| **Maintenance reminder** | The chimney cleaning hours are reached |
 | **Flue gas temperature high** | The flue gas reached its alert limit (see [High temperature alerts](#high-temperature-alerts)) |
-| **Water jacket temperature high** | The water jacket reached its alert limit |
+| **Water jacket temperature high** | **Warning:** the water jacket went above the warning limit (default 65 °C), repeated every 30 minutes while it stays above |
+| **Water jacket critical** | The water jacket went above the critical limit (default 75 °C), then repeated every 10 minutes while it is not cooling down (see [Critical water alert](#critical-water-alert)) |
 | **ESP safe mode** | The ESP safety lock turned on |
 | **Water sensor failed** | The water sensor is unavailable or has stopped reporting |
 | **Fire is out** | The fire went out |
@@ -277,7 +336,7 @@ so you can build your own automations (a voice announcement, a light, a Telegram
 event_type: stove_tpi_notification
 data:
   entry_id: 01J...        # the integration
-  kind: add_logs          # fire_started | add_logs | logs_soon | overheating | flue_high | water_high | esp_safe_mode | sensor_failed | fire_out
+  kind: add_logs          # fire_started | add_logs | logs_soon | overheating | overheat_soon | flue_high | water_high | water_critical | esp_safe_mode | sensor_failed | fire_out | daily_summary | maintenance
   title: Stove
   message: The fire is getting low, add logs.
   minutes: 8              # only for logs_soon
@@ -335,25 +394,33 @@ If you saved the **Notifications** page before this version, tick **Fire started
 
 ## High temperature alerts
 
-Two alerts watch for temperatures that are too high. Set the limits in the Settings (**Water safety** page):
+The water has **two levels**, and the flue gas has a warning level:
 
-| Alert | Setting | Default | Needs |
-|-------|---------|---------|-------|
-| Water jacket temperature high | *Water high alert* | 60 °C | The water sensor |
-| Flue gas temperature high | *Flue gas high alert* | 150 °C | The flue sensor |
+| Level | Setting | Default | Message | Repeated |
+|-------|---------|---------|---------|----------|
+| **Warning**: water above this | *Water high alert* | **65 °C** | "Warning: the water jacket is 66 °C, above the limit of 65 °C." | every **30 minutes** while it stays above |
+| **Critical**: water above this | *Critical water alert* | **75 °C** | "The water jacket is at 76 °C, above the critical limit of 75 °C. Close the air supply..." | every **10 minutes** while it is not cooling down (see [Critical water alert](#critical-water-alert)) |
+| **Warning**: flue gas above this | *Flue gas high alert* | 150 °C | "Warning: the flue gas is 162 °C, above the limit of 150 °C." | every 30 minutes while it stays above |
 
-Set a limit to **0** to turn an alert off. Set the water alert a few degrees **below** *Pump forced on above water temp*, so you get a warning before the pump is forced on.
+Set the **Water safety** page of the Settings: *Water high alert*, *Critical water alert*, *Flue gas high alert*, and the repeat times (*Warning alert repeat*,
+*Critical alert repeat*). A limit of **0** turns that alert off. Keep the critical limit above the warning limit.
 
-What happens when a temperature reaches its limit:
+What happens when a temperature goes above a warning limit:
 
+- a message goes to your phone and Telegram at once, then **a reminder every 30 minutes** while it stays above, for example
+  *"Warning: the water jacket is still 67 °C (limit 65 °C) after 60 minutes."*,
 - a `stove_tpi_notification` event fires (`kind: water_high` or `flue_high`, `state: high`, with the `temperature` and the `threshold`),
-- a message goes to your phone and Telegram,
 - the **Water temperature high** or **Flue gas temperature high** binary sensor turns on,
-- while it stays high you get a reminder every 10 minutes.
+- if the temperature drops and rises again within the repeat time, the second crossing only fires the event (no second message), so you are not
+  messaged twice in 30 minutes.
 
 The alert clears when the temperature drops 3 °C below the limit. Then a `state: normal` event fires (events only, no message)
 and the binary sensor turns off. Use the binary sensors or the events in your own automations, for example to flash a light or to
 open a window vent.
+
+> **How often will the warning message come?** That depends on your stove. If the water goes above the warning limit every day, you get a message
+> every 30 minutes while it is above. On a 15-day recording of a stove that reached 65 °C every day, a 65 °C warning meant about 8 messages a day.
+> To get fewer messages, raise the warning limit (68 °C gave about 2 a day), raise *Warning alert repeat*, or use only the critical alert.
 
 ```yaml
 alias: Stove - flue gas too hot
@@ -374,6 +441,48 @@ action:
 
 If you saved the **Notifications** page before this version, tick the two new event kinds there, because your saved list does not
 include them.
+
+## Critical water alert
+
+The most serious water alert. When the water jacket goes **above 75 °C** (setting *Critical water alert*, 0 = off) you get a message at once:
+*"The water jacket is at 76 °C, above the critical limit of 75 °C. Close the air supply and open the radiator valves."*
+
+Then, **every 10 minutes** (setting *Critical alert repeat*) the integration checks again:
+
+- **Still hot and not cooling down** (the water is not falling by at least 3 °C/h): you get another message, for example
+  *"The water jacket is still at 77 °C after 20 minutes and is not cooling down."*
+- **Cooling down:** no message, so you are not bothered while it comes down. The event still fires with `state: cooling`.
+- **Back below the limit** (3 °C under it): one all-clear message, *"The water jacket is back to 72 °C, below 75 °C."*
+
+Events: `stove_tpi_notification` with `kind: water_critical` and `state: high`, `cooling` or `normal`, plus `temperature` and `threshold`.
+The **Water temperature critical** binary sensor is on while the alert is active. This alert is not held back by the usual 30-minute limit between messages.
+Keep it above *Water high alert* and above *Pump forced on above water temp*, so the earlier alerts come first. Tick **Water jacket critical** in the
+Notifications page if you saved it before.
+
+On a 15-day recording of a real stove, it fired once (water 76.7 °C on Dec 14): a first message at 75 °C, a reminder 10 minutes later while it was still
+rising, and an all-clear 21 minutes after the first message.
+
+## Overheat forecast
+
+Set in the Settings (**Water safety**, *Overheat forecast*, default 15 minutes, 0 = off). When the water is within 12 °C of the forced-on
+temperature and rising by at least 15 °C/h, the integration works out how long it needs to reach it. If that is within the forecast time and
+the forecast holds for **5 minutes**, you get one message, for example *"The water is rising fast and will reach 65 °C in about 12 minutes. Close
+the air supply or open the radiator valves."* The **Overheat in** sensor shows the forecast live. It is sent **once per heating cycle** and re-armed when
+the water falls 10 °C below the limit. It is a forecast from the current trend, so it can be wrong: on a 15-day recording it was right about two
+times out of three.
+
+## Daily summary and statistics
+
+Turn on **Daily summary** in the Settings (Notifications) and choose the time (default 22:30). You get one message a day, for example:
+*"Today: burned 6.2 h, 2 fire start(s), 3 refuel(s), pump ran 4.1 h, max water 69 °C, max flue 133 °C, about 11.4 kWh to the radiators."* (the
+kWh part needs the return sensor and the flow rate). The same numbers are available all day as sensors: **Burn time today**, **Pump runtime today**,
+**Max water today**, **Max flue today** and **Fire starts today**. They start again at midnight.
+
+## Chimney cleaning reminder
+
+The integration counts the hours the stove burns. Set *Chimney cleaning every* in the Settings (Fire and add logs), for example 150 hours, and
+you get a **Maintenance reminder** when that many hours have passed. After you clean the chimney, press **Chimney cleaned**. The count starts again from zero.
+The **Burn hours since chimney cleaning** sensor shows where you are.
 
 ## Safety features
 
@@ -430,33 +539,46 @@ estimate: the water jacket temperature is used as the supply temperature.
 Choosing a preset sets the target. Changing the temperature by hand switches back to *none*.
 The last mode, target and preset are restored after a restart.
 
-## Dashboard example
+## Dashboard card
+
+<p align="center"><img src="docs/card-preview.png" alt="The Stove TPI card: burning, critical and cold" width="640"></p>
+
+The integration ships its own card, **Stove TPI**. There is nothing to download or add as a resource: Home Assistant loads it by itself when the integration
+starts (restart, then hard-refresh the browser or the app once).
+
+**Add it:** edit a dashboard → **Add card** → search **Stove TPI**, choose your thermostat (for example `climate.stove`) and save. Or in YAML:
 
 ```yaml
-type: vertical-stack
-cards:
-  - type: thermostat
-    entity: climate.stove
-  - type: entities
-    title: Stove
-    entities:
-      - sensor.stove_water_temperature
-      - sensor.stove_water_trend
-      - sensor.stove_flue_temperature
-      - sensor.stove_outdoor_temperature
-      - sensor.stove_pump_on_percent
-      - binary_sensor.stove_pump_running
-      - sensor.stove_pump_reason
-      - sensor.stove_safety_zone
-      - binary_sensor.stove_esp_safe_mode
-      - binary_sensor.stove_water_sensor_problem
-      - sensor.stove_fire_status
-      - sensor.stove_logs_needed_in
-      - binary_sensor.stove_add_logs
-      - button.stove_logs_added
-      - sensor.stove_logs_added_today
-      - sensor.stove_last_logs_added
+type: custom:stove-tpi-card
+entity: climate.stove          # the thermostat of the integration
 ```
+
+**What the card shows**
+
+- **A drawn wood stove** with a glass door and a flame that grows and shrinks with the fire, the **chimney pipe with the flue sensor** (temperature on a tag),
+  the **water jacket tank** with its sensor (temperature on a tag, the colour follows the temperature), the supply and return pipes, the **circulation pump**
+  (the impeller turns and the water flows only while the pump is on, with the percentage under it) and the **radiator**. The outdoor and indoor temperature are in the corner.
+- **Big alert bars**, only when they are true: critical water temperature, water warning, flue warning, ESP safe mode, water sensor problem, add logs.
+- **Two gauges** (water jacket and flue gas) with coloured zones that follow your settings: blue (cold), green (normal), yellow (warning), red (critical).
+- **The important numbers:** water trend, pump and why, safety zone, logs needed in, overheat forecast, burned and pump hours today, highest temperatures, fire starts,
+  logs today, last logs, last fire, chimney hours and the heat delivered.
+- **Two buttons:** **Logs added** and **Chimney cleaned** (asks to confirm).
+- Tap the thermostat, a sensor tag, a gauge or a number to open its history. The card follows your language (English or Romanian).
+
+| Option | Default | |
+|--------|---------|--|
+| `entity` | required | The thermostat of the integration |
+| `name` | thermostat name | Title of the card |
+| `show_scene` | `true` | The picture of the stove |
+| `show_gauges` | `true` | The two gauges |
+| `show_stats` | `true` | The numbers |
+| `show_buttons` | `true` | The two buttons |
+
+The card finds the sensors itself through the thermostat (the attribute `card_entities`), so it keeps working if you rename an entity. Without a flue sensor the flue
+tag and gauge are hidden.
+
+[`examples/dashboard.yaml`](examples/dashboard.yaml) is a complete dashboard page: the card, the thermostat and a 12-hour graph.
+Paste it in **Settings → Dashboards → Add dashboard → Edit → three dots → Raw configuration editor**.
 
 ## Safety
 
@@ -492,13 +614,18 @@ cards:
 | Pump runs all the time | Water above the forced-on temperature, the water sensor is unavailable or silent, or the ESP lock is on |
 | HA shows the pump off but it runs | The relay is inverted. Fix it in the ESPHome pin configuration (see the example) |
 | Pump list is empty in the setup form | Use version 1.1.1 or newer |
+| The Marketplace button does nothing | Open My Home Assistant once and enter the address of your instance, or add the repository by hand as described in Installation |
 | `water_trend_per_hour` is empty | Wait about half of the trend window after a restart for enough data |
 | "Add logs" never turns on | Mode must be Heat and the room below the target. Check the flue threshold against real flue temperatures |
 | "Add logs" turns on too early | Lower *Fire low below flue temp*, or raise *Wait before add logs* |
+| "Add logs" never turns on although the fire is low | The fire must have been 30 °C above *Fire low below flue temp* within the last 2 hours. Lower that setting if your flue never gets that hot |
+| Too many "overheat forecast" messages | Set *Overheat forecast* to 10, or to 0 to turn it off |
 | No phone message | Check the service name (Developer Tools → Actions, search `notify`) and that the event kind is ticked |
 | No "fire started" message | Needs the stove to be out for 10 minutes first. Check *Fire start flue temp* against your real flue temperature when lit. Tick the event kind in Notifications |
 | No Telegram message | The chat ID must be allowed in the Telegram bot integration. With several bots use the notify entity. Test the entity in Developer Tools → Actions (`notify.send_message`) |
 | Icon not shown | Needs Home Assistant 2026.3 or newer. Restart and hard-refresh the browser |
+| The card shows "Custom element doesn't exist" | Restart Home Assistant, then hard-refresh the browser or clear the app cache (Companion app: Settings → Companion app → Debugging → Reset frontend cache). Check that the integration is set up |
+| The card shows "Entity not found" | Choose the thermostat of the integration (it has the attribute `card_entities`) |
 | "Water sensor problem" appears often | The sensor reports rarely. Raise *Water sensor stale after* or set it to 0 |
 
 Logs: enable debug logging with
@@ -525,15 +652,15 @@ Restart Home Assistant and hard-refresh the browser after an update, because the
 - **Diagnostics:** on the integration page choose **Download diagnostics** and attach the file to a bug report.
   The notification service name is redacted.
 - **Translations:** the setup and Settings screens are in **English** and **Romanian**. Entity names stay in English.
-- **Tests:** `tests/` holds automated tests (trend maths, settings limits, notification cooldown, Telegram delivery, translations, brand images).
+- **Tests:** `tests/` holds automated tests (trend maths, settings limits, notification cooldown, Telegram delivery, translations, brand images, the dashboard card).
   Run them with `python -m pytest tests`. They also run on every push through GitHub Actions.
 
 ## Versioning and releases
 
 The project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`):
 
-- **PATCH** (2.5.1): bug fixes only
-- **MINOR** (2.6.0): new features that keep working with existing setups
+- **PATCH** (2.9.2): bug fixes only
+- **MINOR** (2.10.0): new features that keep working with existing setups
 - **MAJOR** (3.0.0): changes that require re-adding the integration or editing configuration
 
 The current version is in `custom_components/stove_tpi/manifest.json` and every release is listed in
@@ -546,16 +673,13 @@ The current version is in `custom_components/stove_tpi/manifest.json` and every 
 3. Commit, then tag and push:
 
    ```bash
-   git commit -am "Release 2.6.0"
-   git tag v2.6.0
-   git push origin main v2.6.0
+   git commit -am "Release 2.10.0"
+   git tag v2.10.0
+   git push origin main v2.10.0
    ```
 
 4. The **Release** workflow checks that the tag matches the manifest version, builds `stove_tpi.zip` and
-   creates the GitHub release. HACS shows the new version automatically.
-
-Before the first push, replace `YOUR_GITHUB_USER` and `YOUR NAME` in `manifest.json`, `README.md`,
-`CHANGELOG.md` and `LICENSE`.
+   creates the GitHub release. The Marketplace and HACS show the new version automatically.
 
 ## License
 
